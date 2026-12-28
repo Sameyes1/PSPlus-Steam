@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="steam-ps-plus/icons/icon.svg" width="96" height="96" alt="">
+<img src="steam-ps-plus/icons/icon.svg" width="140" height="140" alt="">
 
 # PlayStation Plus on Steam
 
@@ -8,7 +8,7 @@ See right on the Steam store whether a game is in the PlayStation Plus<br>**Extr
 
 ![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-0070d1) ![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-0070d1) [![MIT license](https://img.shields.io/badge/license-MIT-ffce21)](LICENSE)
 
-[Features](#features) · [Installation](#installation) · [Settings](#settings) · [Privacy](#permissions-and-privacy) · [Report a problem](https://github.com/Sameyes1/PSPlus-Steam/issues)
+[Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download) · [Settings](#-settings) · [Privacy](#-permissions-and-privacy) · [Feedback](#-feedback)
 
 <img src="docs/included.png" width="800" alt="The box on a game's Steam page shows that the game is included with PS Plus Extra and Premium, for PS4 and PS5.">
 
@@ -17,15 +17,15 @@ See right on the Steam store whether a game is in the PlayStation Plus<br>**Extr
 > [!NOTE]
 > This is an unofficial project. It is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment or Valve. PlayStation, PlayStation Plus and Steam are trademarks of their respective owners.
 
-## Features
+## ✨ Features
 
-- **Game pages:** a box in the right column shows whether the game is included, in which tier, and for which console (PS4/PS5), with a link to its PS Store page.
-- **While browsing:** included games get a small "Plus Extra" or "Plus Deluxe" label ("Plus Premium" in some countries) on store cards and list rows.
-- **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one.
-- **67 countries:** catalogs and prices follow the country you pick.
-- **8 languages:** English, Turkish, German, French, Spanish, Japanese, Korean and Russian. The language is independent of the country, so you can check another country's prices without changing the interface.
+- 🎮 **Game pages:** a box in the right column shows whether the game is included, in which tier, and for which console (PS4/PS5), with a link to its PS Store page.
+- 🔎 **While browsing:** included games get a small "Plus Extra" or "Plus Deluxe" label ("Plus Premium" in some countries) on store cards and list rows.
+- 💰 **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one.
+- 🌍 **67 countries:** catalogs and prices follow the country you pick.
+- 💬 **8 languages:** independent of the country, so you can check another country's prices without changing the interface.
 
-### Screenshots
+## 📸 Screenshots
 
 | While browsing | PS Store prices | Settings |
 | :---: | :---: | :---: |
@@ -33,9 +33,16 @@ See right on the Steam store whether a game is in the PlayStation Plus<br>**Extr
 
 The images use example data.
 
-## Installation
+## 💾 Download
 
-The extension has been submitted to Firefox Add-ons and the Chrome Web Store and is waiting for review. Store links will be added here once it is available. Until then, you can load it from this repository.
+| Store | Status |
+| --- | --- |
+| Firefox Add-ons | ⏳ Waiting for review |
+| Chrome Web Store | ⏳ Waiting for review |
+
+Links will be added here once the extension is available. Until then, you can load it from this repository.
+
+## 📁 Install from this repository
 
 ### Firefox
 
@@ -57,7 +64,18 @@ You need Chrome 120 or later and [Node.js](https://nodejs.org/):
 3. Click **Load unpacked** and select the `dist/chrome` folder.
 4. Open any game page on the [Steam store](https://store.steampowered.com/).
 
-## Settings
+## 🌐 Browsers
+
+- Mozilla Firefox 140 or later
+- Google Chrome 120 or later
+
+Other Chromium browsers, such as Edge, Brave, Opera and Vivaldi, may work with the Chrome version but have not been tested.
+
+## 💬 Languages
+
+English, Türkçe, Deutsch, Français, Español, 日本語, 한국어, Русский
+
+## 🔧 Settings
 
 Click the extension's toolbar icon to change these. The menu also shows the installed version, which is useful when reporting a problem.
 
@@ -70,7 +88,7 @@ Click the extension's toolbar icon to change these. The menu also shows the inst
 | Prices for (PS5 only, or PS4 and PS5) | PS5 only; the PS4 price is used if there is no PS5 version |
 | Also show PS Plus member price | Off |
 
-## Permissions and privacy
+## 🔒 Permissions and privacy
 
 The extension has no server of its own and collects no analytics. Settings and cached lists stay in your browser. It contacts only these services:
 
@@ -87,22 +105,26 @@ The "Wrong?" link on game pages and the "Report a bug" / "Send a request" button
 
 The full text is in the [privacy policy](PRIVACY.md).
 
-## How it works
+## 💡 How it works
 
 - **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
 - **Matching:** Steam and PlayStation share no common game ID, so games are matched by name. There is no "close enough" matching, because a wrong "included" is worse than a missing one. Exceptions are listed by hand in [`overrides.js`](steam-ps-plus/lib/overrides.js).
 - **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Plus member prices come from the same pages. Prices are cached for one hour.
 
-## Known limitations
+## 🚧 Known limitations
 
 - PS Plus Essential monthly games are not covered, and time-limited game trials do not count as included.
 - Brazil, Russia and Serbia are missing because PlayStation publishes no list for them. The Philippines and Vietnam are missing because PS Plus is not sold there.
 - Only the standard edition's price is shown. If a game is sold only as another edition or under a different name, its price may be missing.
 - Discounts tied to other subscriptions, such as EA Play, are not shown.
 
-If a game is matched incorrectly or not found, use the "Wrong?" link in the box on the game's page or open an issue here.
+## 📝 Feedback
 
-## Development
+- **Wrong or missing game:** use the "Wrong?" link in the box on the game's page.
+- **Bugs and requests:** use the buttons in the extension's menu or [open an issue](https://github.com/Sameyes1/PSPlus-Steam/issues).
+- **Email:** sameyes.dev@gmail.com
+
+## 💻 Development
 
 There are no dependencies. Firefox runs the `steam-ps-plus` folder as it is; `node chrome/build.mjs` creates the Chrome package from the same code in `dist/`. Run the tests with [Node.js](https://nodejs.org/):
 
@@ -126,6 +148,6 @@ To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a m
 
 Code comments are in Turkish.
 
-## License
+## 📄 License
 
 [MIT](LICENSE)
