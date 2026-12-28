@@ -15,6 +15,8 @@ globalThis.PSPlusPrices = (() => {
   function toPrice(raw) {
     if (!raw?.basePrice) return null;
     if (raw.isFree && !(raw.serviceBranding ?? []).includes("PS_PLUS")) return { free: true };
+    // Satışta olmayan üründe fiyat yerine "Unavailable" yazar.
+    if (!/\p{Nd}/u.test(raw.basePrice)) return null;
     const memberOnly = (raw.serviceBranding ?? []).some((service) => service !== "NONE");
     const discounted = !memberOnly && raw.discountedPrice && raw.discountedPrice !== raw.basePrice;
     if (!discounted) return { base: raw.basePrice, final: raw.basePrice, percent: null };
@@ -94,14 +96,14 @@ globalThis.PSPlusPrices = (() => {
 
   const consolesOf = (product) => ["PS4", "PS5"].filter((platform) => runsOn(product, platform));
 
-  // Dönen: [{ id, consoles, price }]; satışta sürüm yoksa ya da expectedName verilip
-  // sayfa o oyuna ait değilse boş dizi.
+  // Dönen: [{ id, consoles, price }]; satışta sürüm yoksa boş dizi,
+  // expectedName verilip sayfa o oyuna ait değilse null.
   function fromConceptPage(html, conceptId, expectedName) {
     const entities = readEntities(html);
     const concept = entities[`Concept:${conceptId}`];
     if (!concept) throw new Error("unexpected page");
     const nameOf = (entity) => normalize(cleanName(entity.name ?? ""));
-    if (expectedName && normalizeLoose(cleanName(concept.name ?? "")) !== normalizeLoose(expectedName)) return [];
+    if (expectedName && normalizeLoose(cleanName(concept.name ?? "")) !== normalizeLoose(expectedName)) return null;
 
     const priceOf = (product) => productPrice(entities, product);
     // Sony bazı ana oyunları da "PREMIUM" diye işaretler (ör. Dead by Daylight);
@@ -127,7 +129,7 @@ globalThis.PSPlusPrices = (() => {
   }
 
   // Dönen: { products: [{ id, consoles, price, memberOffer }] }, { conceptId } (fiyatı kendi sayfasında),
-  // { siblingId } (yalnızca başka bir sürümü ya da eklentisi listelenmiş) ya da null.
+  // { unpricedId } (sayfası var, fiyatı yok), { siblingId } (yalnızca başka bir sürümü ya da eklentisi listelenmiş) ya da null.
   function fromSearch(response, steamName) {
     const results = response?.data?.universalSearch?.results;
     if (!Array.isArray(results)) throw new Error("unexpected search response");
@@ -158,6 +160,10 @@ globalThis.PSPlusPrices = (() => {
     }
     const concept = results.find((r) => r.__typename === "Concept" && normalize(cleanName(r.name)) === exact);
     if (concept) return { conceptId: concept.id };
+    const unpriced = results.find(
+      (r) => r.__typename === "Product" && GAME_CLASSES.includes(r.storeDisplayClassification) && !toPrice(r.price) && normalize(cleanName(r.name)) === exact
+    );
+    if (unpriced) return { unpricedId: unpriced.id };
 
     const siblings = results.filter((r) => r.__typename === "Product" && normalize(r.name).startsWith(`${loose} `));
     const sibling =

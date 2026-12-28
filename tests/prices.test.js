@@ -4,7 +4,7 @@ require("../steam-ps-plus/lib/match.js");
 require("../steam-ps-plus/lib/prices.js");
 const { fromProductPage } = PSPlusPrices;
 // Çoğu test yalnızca ilk (öncelikli) ürüne bakar.
-const fromConceptPage = (...args) => PSPlusPrices.fromConceptPage(...args)[0]?.price ?? null;
+const fromConceptPage = (...args) => PSPlusPrices.fromConceptPage(...args)?.[0]?.price ?? null;
 const fromSearch = (...args) => {
   const found = PSPlusPrices.fromSearch(...args);
   return found?.products ? found.products[0] : found;
@@ -157,4 +157,17 @@ test("ayrı satılan PS4 ve PS5 sürümleri PS5 başta olacak şekilde döner, �
     c2: cta("ADD_TO_CART", "20 TL", "20 TL"),
   });
   assert.deepEqual(PSPlusPrices.fromConceptPage(html, 1).map((p) => [p.id, p.consoles.join(), p.price.final]), [["p5", "PS5", "20 TL"], ["p4", "PS4", "10 TL"]]);
+});
+
+test("satışta olmayan oyunun sayfası fiyatsız döner, başka oyunun sayfası dönmez", () => {
+  const html = page({ "Concept:1": { name: "Alien: Isolation 2", products: [] } });
+  assert.deepEqual(PSPlusPrices.fromConceptPage(html, 1), []);
+  assert.deepEqual(PSPlusPrices.fromConceptPage(html, 1, "Alien: Isolation 2"), []);
+  assert.equal(PSPlusPrices.fromConceptPage(html, 1, "Alien Survival"), null);
+});
+
+test("'Unavailable' fiyat sayılmaz, yalnızca adı birebir aynı oyunun sayfası döner", () => {
+  const results = [result("Game Y Upgrade", "ADD_ON_PACK", "Unavailable"), result("Game Y", "FULL_GAME", "Unavailable")];
+  assert.deepEqual(search(results, "Game Y"), { unpricedId: "Game Y" });
+  assert.equal(search(results, "Game Z"), null);
 });

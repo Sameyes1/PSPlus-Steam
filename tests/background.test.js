@@ -84,3 +84,24 @@ test("fiyat ayarını yalnızca PS Store izni açar", async () => {
   await permissionAdded({ permissions: [], origins: ["https://store.playstation.com/*", "https://web.np.playstation.com/*"] });
   assert.equal(store.showPrice, true);
 });
+
+test("fiyatı olmayan oyunun PS Store sayfa adresi yine de döner", async () => {
+  online = allowed = true;
+  emptyList = false;
+  store.showPrice = true;
+  const concept = { __typename: "Concept", id: "77", name: "Alien: Isolation 2" };
+  const plain = globalThis.fetch;
+  let redirect = null;
+  globalThis.fetch = async (url) => {
+    if (url.includes("web.np")) return { ok: true, json: async () => ({ data: { universalSearch: { results: [concept] } } }) };
+    if (!url.includes("/concept/")) return plain(url);
+    const cache = { "Concept:77": { name: concept.name, products: [] } };
+    return { ok: true, url: redirect ?? url, text: async () => `<script type="application/json">${JSON.stringify({ cache })}</script>` };
+  };
+  const ask = (name, appId) => send({ type: "price", country: "TR", name, appId });
+  assert.deepEqual(await ask("Alien: Isolation 2", 71), { none: true, url: "https://store.playstation.com/en-tr/concept/77" });
+  assert.deepEqual(await ask("Alien", 72), { none: true });
+  redirect = "https://store.playstation.com/en-tr/error?widgetStatusCode=204";
+  assert.deepEqual(await ask("Alien: Isolation 2", 73), { none: true });
+  globalThis.fetch = plain;
+});

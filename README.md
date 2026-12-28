@@ -21,7 +21,7 @@ See right on the Steam store whether a game is in the PlayStation Plus<br>**Extr
 
 - 🎮 **Game pages:** a box in the right column shows whether the game is included, in which tier, and for which console (PS4/PS5), with a link to its PS Store page.
 - 🔎 **While browsing:** included games get a small "Plus Extra" or "Plus Deluxe" label ("Plus Premium" in some countries) on store cards and list rows.
-- 💰 **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one.
+- 💰 **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one. If a game has a PS Store page but no price yet, such as an unreleased game, the box still links to the page.
 - 🌍 **67 countries:** catalogs and prices follow the country you pick.
 - 💬 **8 languages:** independent of the country, so you can check another country's prices without changing the interface.
 

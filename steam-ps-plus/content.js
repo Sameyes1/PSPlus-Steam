@@ -98,13 +98,14 @@
 
   function renderPrice(price) {
     if (!price || price.disabled) return;
+    let row = body.querySelector(".psplus-store");
     if (price.none || price.error) {
+      if (price.url && !row) body.append(storeRow(price.url));
       const text = t(price.error ? "priceError" : "priceNone");
       body.append(el("div", "psplus-label", text));
       return;
     }
     const { offers, labelConsoles } = price;
-    let row = body.querySelector(".psplus-store");
     if (!row) body.append((row = storeRow(offers[0].url)));
     for (const offer of offers) {
       // Tek fiyat "Store" bağlantısının yanında, PS4 ve PS5 fiyatları ayrıysa altında birer satırdır.

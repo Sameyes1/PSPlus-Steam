@@ -89,13 +89,15 @@ async function storeFetch(url, options = {}) {
 }
 
 // Fiyat sonuçları { offers: [{ consoles, url, base, final, ... }] } biçimindedir; PS5 sürümü başta gelir.
+// Fiyat yoksa { none: true }; oyunun PS Store sayfası yine de varsa (ör. henüz çıkmamışsa) url de bulunur.
 async function conceptPrice(locale, conceptId, expectedName) {
   const url = `https://store.playstation.com/${locale}/concept/${conceptId}`;
   const response = await storeFetch(url);
   // Oyun bu ülkede satılmıyorsa PS Store "içerik yok" (204) kodlu hata sayfasına yönlendirir.
   if (/\/error\?.*widgetStatusCode=204\b/.test(response.url)) return { none: true };
   const products = PSPlusPrices.fromConceptPage(await response.text(), conceptId, expectedName);
-  if (!products.length) return { none: true };
+  if (!products) return { none: true };
+  if (!products.length) return { none: true, url };
   return { offers: products.map(({ consoles, price }) => ({ ...price, consoles, url })) };
 }
 
@@ -135,12 +137,13 @@ async function productOffer(locale, { id, consoles, price, memberOffer }, withMe
 
 async function searchPrice(country, locale, name, { withMember, bothConsoles }) {
   let found = await searchStore(country, locale, name);
-  if (!found?.products && !found?.conceptId && /^(ja|ko|zh)-/.test(locale)) {
+  if (!found?.products && !found?.conceptId && !found?.unpricedId && /^(ja|ko|zh)-/.test(locale)) {
     // Bu mağazalarda oyun adı yerel dilde olabilir: oyun numarası ABD mağazasından bulunur.
     found = await searchStore("US", "en-us", name);
     if (found?.products) found = { conceptId: await conceptOfProduct("en-us", found.products[0].id) };
   }
   if (found?.conceptId) return conceptPrice(locale, found.conceptId);
+  if (found?.unpricedId) return { none: true, url: productUrl(locale, found.unpricedId) };
   if (found?.siblingId) {
     // Ana oyun arama sonuçlarında yoksa, listelenen sürümünün bağlı olduğu oyun sayfasına bakılır.
     const conceptId = await conceptOfProduct(locale, found.siblingId);
