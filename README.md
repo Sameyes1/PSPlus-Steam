@@ -14,7 +14,11 @@ A Firefox and Chrome extension that shows, right on the Steam store, whether a g
 
 ## Installation
 
-The extension is not on addons.mozilla.org yet. To try it, you need Firefox 140 or later:
+The extension has been submitted to Firefox Add-ons and the Chrome Web Store and is waiting for review. Store links will be added here once it is available. Until then, you can load it from this repository.
+
+### Firefox
+
+You need Firefox 140 or later:
 
 1. Download or clone this repository.
 2. Open `about:debugging#/runtime/this-firefox` in Firefox.
@@ -30,6 +34,7 @@ You need Chrome 120 or later and [Node.js](https://nodejs.org/):
 1. Download or clone this repository and run `node chrome/build.mjs`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the `dist/chrome` folder.
+4. Open any game page on the [Steam store](https://store.steampowered.com/).
 
 ## Settings
 
