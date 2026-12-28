@@ -1,5 +1,5 @@
 (async () => {
-  const { api, getCountry, getExtraOnly, onSettingsChange } = PSPlusPage;
+  const { api, getCountry, getExtraOnly, getShowPrice, getLanguage, onSettingsChange } = PSPlusPage;
   const { byCode } = PSPlusCountries;
 
   const appId = Number(location.pathname.match(/^\/app\/(\d+)/)?.[1]);
@@ -37,6 +37,9 @@
 
   let country = await getCountry();
   let extraOnly = await getExtraOnly();
+  let showPrice = await getShowPrice();
+  let language = await getLanguage();
+  const t = (key, values) => PSPlusI18n.translate(language, key, values);
   const name = await gameName();
 
   function show(state, heading, ...content) {
@@ -46,13 +49,43 @@
   }
 
   function showError(code) {
-    const retry = el("button", "psplus-retry", "Tekrar dene");
+    const retry = el("button", "psplus-retry", t("retry"));
     retry.type = "button";
     retry.addEventListener("click", update);
     const [heading, text] = code === "permission"
-      ? ["PS Plus: izin gerekli", "Tarayıcı çubuğundaki eklenti simgesine tıklayıp playstation.com erişimine izin ver."]
-      : ["PS Plus: liste alınamadı", "PlayStation kataloğuna ulaşılamadı."];
+      ? [t("permissionTitle"), t("permissionText")]
+      : [t("listErrorTitle"), t("listErrorText")];
     show("error", heading, el("div", "psplus-label", text), retry);
+  }
+
+  function storeRow(url) {
+    const row = el("div", "psplus-store");
+    const link = el("a", "psplus-link", "Store");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    row.append(link);
+    return row;
+  }
+
+  function renderPrice(price) {
+    if (!price || price.disabled) return;
+    if (price.none || price.error) {
+      const text = t(price.error ? "priceError" : "priceNone");
+      body.append(el("div", "psplus-label", text));
+      return;
+    }
+    let row = body.querySelector(".psplus-store");
+    if (!row) body.append((row = storeRow(price.url)));
+    if (price.free) {
+      row.append(el("span", "psplus-price", t("free")));
+      return;
+    }
+    if (price.final !== price.base) {
+      if (price.percent) row.append(el("span", "psplus-percent", price.percent));
+      row.append(el("s", "psplus-old-price", price.base));
+    }
+    row.append(el("span", "psplus-price", price.final));
   }
 
   function showResult({ match, stale, fetchedAt }) {
@@ -61,7 +94,7 @@
     const included = match && (!extraOnly || match.item.tier === "extra");
     if (included) {
       const { item } = match;
-      content.push(el("div", "psplus-tier", item.tier === "extra" ? `Extra ve ${topTier}` : `Yalnızca ${topTier}`));
+      content.push(el("div", "psplus-tier", t(item.tier === "extra" ? "tierBoth" : "tierTop", { top: topTier })));
       const devices = el("div", "psplus-devices");
       for (const device of [...item.devices].sort()) {
         const chip = el("span", "psplus-device", device);
@@ -69,27 +102,23 @@
         devices.append(chip);
       }
       if (item.devices.length) content.push(devices);
-      const link = el("a", "psplus-link", "Store");
-      link.href = `https://store.playstation.com/${locale}/concept/${item.id}`;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      content.push(link);
+      content.push(storeRow(`https://store.playstation.com/${locale}/concept/${item.id}`));
     } else if (extraOnly) {
-      content.push(el("div", "psplus-label", match ? `Yalnızca ${topTier} kataloğunda var.` : "Extra kataloğunda bulunamadı."));
+      content.push(el("div", "psplus-label", t(match ? "onlyInTop" : "notFoundExtra", { top: topTier })));
     } else {
-      content.push(el("div", "psplus-label", `Extra ve ${topTier} kataloğunda bulunamadı.`));
+      content.push(el("div", "psplus-label", t("notFoundBoth", { top: topTier })));
     }
     if (stale) {
-      content.push(el("div", "psplus-label", `Liste güncellenemedi, ${new Date(fetchedAt).toLocaleDateString("tr")} tarihli liste kullanılıyor.`));
+      content.push(el("div", "psplus-label", t("stale", { date: new Date(fetchedAt).toLocaleDateString(language) })));
     }
-    const missing = extraOnly ? "Plus Extra'ya Dahil Değil" : "PS Plus'a Dahil Değil";
-    show(included ? "included" : "missing", included ? "PS Plus'a Dahil" : missing, ...content);
+    const missing = t(extraOnly ? "notIncludedExtra" : "notIncluded");
+    show(included ? "included" : "missing", included ? t("included") : missing, ...content);
   }
 
   let latest = 0;
   async function update() {
     const request = ++latest;
-    show("loading", "PS Plus", el("div", "psplus-label", "Kontrol ediliyor…"));
+    show("loading", "PS Plus", el("div", "psplus-label", t("checking")));
     let result;
     try {
       result = await api.runtime.sendMessage({ type: "lookup", country, name, appId });
@@ -100,11 +129,17 @@
     if (request !== latest) return;
     if (!result || result.error) showError(result?.error);
     else showResult(result);
+
+    if (!showPrice) return;
+    const price = await api.runtime.sendMessage({ type: "price", country, name, appId }).catch(() => ({ error: "network" }));
+    if (request === latest) renderPrice(price);
   }
 
   onSettingsChange((next) => {
     country = next.country ?? country;
     extraOnly = next.extraOnly ?? extraOnly;
+    showPrice = next.showPrice ?? showPrice;
+    language = next.language ?? language;
     update();
   });
 

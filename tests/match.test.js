@@ -56,7 +56,7 @@ test("istisna listesindeki oyun farklı adla bulunur", () => {
 test("ülke listesi tutarlı", () => {
   assert.equal(PSPlusCountries.byCode.TR.topTier, "Deluxe");
   assert.equal(PSPlusCountries.byCode.US.topTier, "Premium");
-  for (const { code, name } of PSPlusCountries.list) {
+  for (const { code, name } of PSPlusCountries.list("tr")) {
     assert.match(PSPlusCountries.byCode[code].locale, /^[a-z]{2}-[a-z]{2}$/);
     assert.notEqual(name, code);
   }

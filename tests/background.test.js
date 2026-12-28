@@ -2,6 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const store = {};
+const session = {};
+const urls = [];
 let listener;
 let online = true;
 let allowed = true;
@@ -9,12 +11,14 @@ let fetchCount = 0;
 let emptyList = false;
 
 globalThis.browser = {
-  storage: { local: { get: async (k) => ({ [k]: store[k] }), set: async (o) => Object.assign(store, o) } },
-  permissions: { contains: async () => allowed },
+  storage: { local: { get: async (k) => ({ [k]: store[k] }), set: async (o) => Object.assign(store, o) },
+    session: { get: async (k) => ({ [k]: session[k] }), set: async (o) => Object.assign(session, o) } },
+  permissions: { contains: async () => allowed, onAdded: { addListener() {} } },
   runtime: { onMessage: { addListener: (fn) => (listener = fn) } },
 };
 globalThis.fetch = async (url) => {
   fetchCount++;
+  urls.push(String(url));
   if (!online) throw new TypeError("offline");
   const classics = url.includes("plus-classics-list");
   const game = classics
@@ -23,7 +27,7 @@ globalThis.fetch = async (url) => {
   return { ok: true, json: async () => (emptyList ? [] : [{ games: [game] }]) };
 };
 console.error = () => {};
-for (const file of ["lib/countries", "lib/overrides", "lib/match", "background"]) require(`../steam-ps-plus/${file}.js`);
+for (const file of ["lib/countries", "lib/overrides", "lib/match", "lib/prices", "background"]) require(`../steam-ps-plus/${file}.js`);
 
 const send = (message) => new Promise((resolve) => listener(message, null, resolve));
 const lookup = (name, country = "TR") => send({ type: "lookup", country, name, appId: 1 });
@@ -56,4 +60,17 @@ test("liste hiç yoksa 'yok' değil hata döner", async () => {
   online = allowed = true;
   emptyList = true;
   assert.deepEqual(await lookup("A Hat in Time", "DE"), { error: "network" });
+});
+
+test("fiyat ayarı kapalıyken ya da izin yokken PS Store'a istek gitmez", async () => {
+  emptyList = false;
+  const ask = () => send({ type: "price", country: "TR", name: "Chained Beasts", appId: 5 });
+  assert.deepEqual(await ask(), { disabled: true });
+  store.showPrice = true;
+  allowed = false;
+  assert.deepEqual(await ask(), { disabled: true });
+  assert.equal(urls.filter((u) => /store\.playstation|web\.np/.test(u)).length, 0);
+  allowed = true;
+  assert.deepEqual(await ask(), { error: "network" });
+  assert.equal(urls.filter((u) => u.includes("web.np")).length, 1);
 });

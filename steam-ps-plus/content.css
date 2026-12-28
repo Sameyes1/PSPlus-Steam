@@ -37,13 +37,17 @@
   font: bold 11px/18px Arial, sans-serif;
 }
 #psplus-box .psplus-device[data-device="PS5"] { background: #fff; color: #10141c; }
-#psplus-box .psplus-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: #67c1f5; font-size: 13px; }
+#psplus-box .psplus-link { display: inline-flex; align-items: center; gap: 6px; color: #67c1f5; font-size: 13px; }
 #psplus-box .psplus-link::before {
   content: "";
   width: 18px;
   height: 18px;
   background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Crect x=%222%22 y=%226%22 width=%2216%22 height=%2213%22 rx=%223%22 fill=%22%230070d1%22/%3E%3Cpath d=%22M6.5 10V5.5a3.5 3.5 0 0 1 7 0V10%22 fill=%22none%22 stroke=%22%23ffce21%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
+#psplus-box .psplus-store { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
+#psplus-box .psplus-price { color: #fff; font-size: 13px; }
+#psplus-box .psplus-old-price { color: #738895; font-size: 12px; }
+#psplus-box .psplus-percent { padding: 0 5px; border-radius: 2px; background: #4c6b22; color: #beee11; font-weight: bold; line-height: 19px; }
 #psplus-box .psplus-link:hover { color: #fff; }
 #psplus-box[data-state="included"] .psplus-title { color: #ffce21; }
 #psplus-box[data-state="included"] .psplus-title::before { background: #0070d1; color: #ffce21; }

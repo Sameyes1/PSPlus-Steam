@@ -26,14 +26,28 @@ globalThis.PSPlusPage = (() => {
     return (await api.storage.local.get("extraOnly")).extraOnly === true;
   }
 
+  // PS Store fiyatı; kullanıcı menüden açmadıkça kapalıdır.
+  async function getShowPrice() {
+    return (await api.storage.local.get("showPrice")).showPrice === true;
+  }
+
+  // Menüden seçilen dil; ülke ayarından bağımsızdır.
+  async function getLanguage() {
+    return PSPlusI18n.resolve((await api.storage.local.get("language")).language, api.i18n.getUILanguage());
+  }
+
   function onSettingsChange(callback) {
-    api.storage.onChanged.addListener(({ country, extraOnly }) => {
+    api.storage.onChanged.addListener(({ country, extraOnly, showPrice, language }) => {
       const next = {};
       if (byCode[country?.newValue] && country.newValue !== country.oldValue) next.country = country.newValue;
       if (extraOnly && extraOnly.newValue !== extraOnly.oldValue) next.extraOnly = extraOnly.newValue === true;
+      if (showPrice && showPrice.newValue !== showPrice.oldValue) next.showPrice = showPrice.newValue === true;
+      if (language && language.newValue !== language.oldValue) {
+        next.language = PSPlusI18n.resolve(language.newValue, api.i18n.getUILanguage());
+      }
       if (Object.keys(next).length) callback(next);
     });
   }
 
-  return { api, getCountry, getExtraOnly, onSettingsChange };
+  return { api, getCountry, getExtraOnly, getShowPrice, getLanguage, onSettingsChange };
 })();

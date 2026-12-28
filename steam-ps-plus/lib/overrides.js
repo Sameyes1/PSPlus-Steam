@@ -26,6 +26,15 @@ globalThis.PSPlusOverrides = {
     1721470: [10009028], // Poppy Playtime
     2369390: [233961], // Far Cry 6
     3365050: [10005432], // Atelier Ryza 3
+    4249110: [10005150], // Resident Evil 2 (1998)
+  },
+  // Fiyat ararken Steam'deki ad yerine kullanılacak ad.
+  searchAs: {
+    271590: "Grand Theft Auto V", // GTA V Legacy
+    3240220: "Grand Theft Auto V", // GTA V Enhanced
+    2357570: "Overwatch", // Overwatch 2
+    292030: "The Witcher 3: Wild Hunt — Remastered",
+    1325200: "Nioh 2 Remastered – The Complete Edition",
   },
   // Adı aynı ama başka oyun: Steam'deki yeniden yapım, PS Plus'taki PS1 klasiği.
   different: {

@@ -5,13 +5,12 @@ Eklenti herkese açık yayınlanmadan önce bu listenin tamamı kontrol edilecek
 ## Logolar ve görseller
 
 - [ ] Pakette Sony, PlayStation, Valve ya da Steam logosu yok (CSS içine gömülü görseller dahil).
-- [ ] Eklentinin kendi ikonu (mavi zeminde sarı artı) PS Plus logosuna benzetilemeyecek kadar farklı. Gerekirse yeniden çizilecek.
-- [ ] Etiketlerdeki ve kutudaki artı işareti de aynı gözle değerlendirildi.
+- [x] Eklentinin ikonu ve etiketlerdeki sarı artı işareti kalıyor (karar: proje sahibi, 28.12.2026).
 - [ ] Mağaza sayfasına konacak ekran görüntülerindeki oyun görselleri değerlendirildi.
 
 ## İsimler
 
-- [ ] Eklentinin adı ("Steam'de PS Plus") tescilli markalarla başlamayan, özgün bir adla değiştirildi. Yeni adın başkasına ait olmadığı kontrol edildi.
+- [x] Eklentinin adı "PlayStation Plus on Steam". Benzer eklentilere bakıldı, ad uygun bulundu (karar: proje sahibi, 28.12.2026).
 - [ ] "Steam", "PS Plus", "PlayStation" yalnızca eklentinin ne yaptığını anlatmak için geçiyor.
 - [ ] Tanıtım metninde ve README'de "Sony Interactive Entertainment ve Valve ile bağlantılı değildir, onlar tarafından onaylanmamıştır" notu var.
 
@@ -19,7 +18,7 @@ Eklenti herkese açık yayınlanmadan önce bu listenin tamamı kontrol edilecek
 
 - [ ] Mozilla'nın güncel eklenti ve marka kuralları okundu.
 - [ ] PlayStation ve Steam'in kullanım koşulları, verinin alınma şekli açısından okundu (playstation.com oyun listesi belgelenmiş bir API değil).
-- [ ] Gizlilik açıklaması yazıldı: kullanıcı verisi toplanmıyor; playstation.com ve api.steampowered.com adreslerine istek gidiyor.
+- [ ] Gizlilik açıklaması yazıldı: kullanıcı verisi toplanmıyor; playstation.com ve api.steampowered.com adreslerine istek gidiyor. Fiyat ayarı açıksa bakılan oyunun adı PS Store aramasına da gidiyor.
 
 ## Teknik
 

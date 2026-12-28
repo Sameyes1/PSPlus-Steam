@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="tr">
+<html>
   <head>
     <meta charset="utf-8" />
-    <title>Steam'de PS Plus</title>
+    <title>PlayStation Plus on Steam</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <h1>Steam'de PS Plus</h1>
-    <label for="country">PS Plus ülkesi</label>
+    <h1>PlayStation Plus on Steam</h1>
+    <label for="language" data-i18n="languageLabel"></label>
+    <select id="language"></select>
+    <label for="country" data-i18n="countryLabel"></label>
     <select id="country"></select>
-    <label for="tiers">Gösterilecek oyunlar</label>
+    <label for="tiers" data-i18n="tiersLabel"></label>
     <select id="tiers">
       <option value="all"></option>
-      <option value="extra">Yalnızca Extra</option>
+      <option value="extra" data-i18n="tierExtra"></option>
     </select>
-    <button id="allow" type="button" hidden>playstation.com erişimine izin ver</button>
-    <button id="refresh" type="button">Oyun listesini şimdi yenile</button>
+    <label class="check"><input id="price" type="checkbox" /> <span data-i18n="priceLabel"></span></label>
+    <button id="allow" type="button" hidden data-i18n="allow"></button>
+    <button id="refresh" type="button" data-i18n="refresh"></button>
     <p id="status" role="status"></p>
     <script src="../lib/countries.js"></script>
+    <script src="../lib/i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

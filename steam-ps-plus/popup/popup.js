@@ -1,25 +1,53 @@
 const api = globalThis.browser ?? globalThis.chrome;
 const { byCode, list, fallback } = PSPlusCountries;
 const ORIGIN = { origins: ["https://www.playstation.com/*"] };
+const STORE_ORIGINS = { origins: ["https://store.playstation.com/*", "https://web.np.playstation.com/*"] };
 
+const languageSelect = document.getElementById("language");
 const select = document.getElementById("country");
 const tiers = document.getElementById("tiers");
+const price = document.getElementById("price");
 const allow = document.getElementById("allow");
 const refresh = document.getElementById("refresh");
 const status = document.getElementById("status");
 
+let language = "en";
+const t = (key, values) => PSPlusI18n.translate(language, key, values);
+
+function applyLanguage(saved) {
+  language = PSPlusI18n.resolve(saved, api.i18n.getUILanguage());
+  document.documentElement.lang = language;
+  for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+
+  languageSelect.replaceChildren(new Option(t("languageAuto"), "auto"));
+  for (const { code, name } of PSPlusI18n.languages) languageSelect.append(new Option(name, code));
+  languageSelect.value = PSPlusI18n.languages.some(({ code }) => code === saved) ? saved : "auto";
+
+  const country = select.value;
+  select.replaceChildren(...list(language).map(({ code, name }) => new Option(name, code)));
+  if (country) select.value = country;
+}
+
 // Üst seviyenin adı ülkeye göre Deluxe ya da Premium.
 function showTierNames() {
-  tiers.options[0].textContent = `Extra ve ${byCode[select.value].topTier}`;
+  tiers.options[0].textContent = t("tierBoth", { top: byCode[select.value].topTier });
 }
 
 async function showStatus() {
   const key = `catalog:${select.value}`;
   const catalog = (await api.storage.local.get(key))[key];
   status.textContent = catalog
-    ? `${catalog.items.length} kayıt, son güncelleme: ${new Date(catalog.fetchedAt).toLocaleString("tr")}`
-    : "Bu ülkenin listesi ilk oyun sayfasında indirilecek.";
+    ? t("status", { count: catalog.items.length, date: new Date(catalog.fetchedAt).toLocaleString(language) })
+    : t("statusEmpty");
 }
+
+// Dil yalnızca metinleri değiştirir; ülke ve fiyatlar aynı kalır.
+languageSelect.addEventListener("change", async () => {
+  applyLanguage(languageSelect.value);
+  showTierNames();
+  await api.storage.local.set({ language: languageSelect.value });
+  showStatus();
+});
 
 select.addEventListener("change", async () => {
   showTierNames();
@@ -29,25 +57,33 @@ select.addEventListener("change", async () => {
 
 tiers.addEventListener("change", () => api.storage.local.set({ extraOnly: tiers.value === "extra" }));
 
+// İzin yalnızca ayar açılırken istenir; reddedilirse kutu işaretsiz kalır.
+price.addEventListener("change", async () => {
+  if (price.checked) price.checked = await api.permissions.request(STORE_ORIGINS);
+  await api.storage.local.set({ showPrice: price.checked });
+});
+
 allow.addEventListener("click", async () => {
   allow.hidden = await api.permissions.request(ORIGIN);
 });
 
 refresh.addEventListener("click", async () => {
   refresh.disabled = true;
-  status.textContent = "Yenileniyor…";
+  status.textContent = t("refreshing");
   const result = await api.runtime.sendMessage({ type: "refresh", country: select.value });
-  if (result?.error) status.textContent = "Liste alınamadı, daha sonra tekrar dene.";
+  if (result?.error) status.textContent = t("refreshError");
   else await showStatus();
   refresh.disabled = false;
 });
 
 (async () => {
-  for (const { code, name } of list) select.append(new Option(name, code));
+  applyLanguage((await api.storage.local.get("language")).language);
   const { country } = await api.storage.local.get("country");
   select.value = byCode[country] ? country : fallback;
   const { extraOnly } = await api.storage.local.get("extraOnly");
   tiers.value = extraOnly === true ? "extra" : "all";
+  const { showPrice } = await api.storage.local.get("showPrice");
+  price.checked = showPrice === true && (await api.permissions.contains(STORE_ORIGINS));
   showTierNames();
   allow.hidden = await api.permissions.contains(ORIGIN);
   showStatus();

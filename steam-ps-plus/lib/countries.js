@@ -18,10 +18,13 @@ globalThis.PSPlusCountries = (() => {
   add(DELUXE, "Deluxe");
   add(PREMIUM, "Premium");
 
-  const names = new Intl.DisplayNames(["tr"], { type: "region" });
-  const list = Object.keys(byCode)
-    .map((code) => ({ code, name: names.of(code) }))
-    .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+  // Ülke adları, eklentinin diline göre adlandırılıp sıralanır.
+  function list(language) {
+    const names = new Intl.DisplayNames([language], { type: "region" });
+    return Object.keys(byCode)
+      .map((code) => ({ code, name: names.of(code) }))
+      .sort((a, b) => a.name.localeCompare(b.name, language));
+  }
 
   return { byCode, list, fallback: "TR" };
 })();
