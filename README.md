@@ -1,29 +1,84 @@
-# PlayStation Plus on Steam (Firefox eklentisi)
+# PlayStation Plus on Steam
 
-Steam mağaza sayfasının sağ sütununda, oyunun seçilen ülkede PS Plus Extra veya Deluxe/Premium kataloğunda olup olmadığını gösterir. Mağazada gezerken de kataloğa dahil oyunların kartına ya da liste satırına "Plus Extra" / "Plus Deluxe" (bazı ülkelerde "Plus Premium") etiketi koyar. Ülke ve gösterilecek seviyeler (Extra ve Deluxe ya da yalnızca Extra) araç çubuğundaki eklenti menüsünden seçilir.
+A Firefox extension that shows, right on the Steam store, whether a game is in the PlayStation Plus **Extra** or **Deluxe/Premium** catalog of the country you choose.
 
-## Deneme kurulumu
+> This is an unofficial project. It is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment or Valve. PlayStation, PlayStation Plus and Steam are trademarks of their respective owners.
 
-1. Firefox'ta `about:debugging#/runtime/this-firefox` adresini aç.
-2. "Geçici Eklenti Yükle" düğmesine bas, `steam-ps-plus/manifest.json` dosyasını seç.
-3. Steam'de bir oyun sayfası aç.
+## Features
 
-Geçici eklenti Firefox kapanınca silinir. Kalıcı kurulum için eklentinin addons.mozilla.org üzerinden imzalanması gerekir.
+- **Game pages:** a box in the right column shows whether the game is included, in which tier, and for which console (PS4/PS5), with a link to its PS Store page.
+- **While browsing:** included games get a small "Plus Extra" or "Plus Deluxe" label ("Plus Premium" in some countries) on store cards and list rows.
+- **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default.
+- **67 countries:** catalogs and prices follow the country you pick.
+- **8 languages:** English, Turkish, German, French, Spanish, Japanese, Korean and Russian. The language is independent of the country, so you can check another country's prices without changing the interface.
 
-## Nasıl çalışır
+## Installation
 
-- Liste, PlayStation'ın kendi "Tüm PS Plus oyunları" sayfasının kullandığı adresten ülkeye göre alınır ve 12 saat saklanır. Bu adres belgelenmiş bir API değildir; PlayStation değiştirirse eklentinin güncellenmesi gerekir.
-- Steam ile PlayStation ortak oyun kimliği kullanmadığından eşleştirme isimle yapılır. Yanlış ya da eksik eşleşen oyunlar `steam-ps-plus/lib/overrides.js` dosyasına elle eklenir.
-- Kartlarda çoğu zaman yalnızca resim olduğundan, oyun adları Steam'in kendi servisinden (api.steampowered.com) toplu olarak sorulur.
-- PS Store fiyatı varsayılan olarak kapalıdır. Menüden açılınca `store.playstation.com` ve `web.np.playstation.com` izni istenir; kapalıyken bu adreslere istek gitmez. Yalnızca oyun sayfasında, standart sürümün fiyatı gösterilir. Katalogdaki oyunun fiyatı PS Store sayfasından, diğerleri PS Store aramasından alınır ve bir saat saklanır.
-- Dil (Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Japonca, Korece, Rusça) menüden seçilir ve ülke ayarından bağımsızdır; varsayılanı tarayıcının dilidir. Metinler `lib/i18n.js` içindedir.
-- Süreli oyun denemeleri "dahil" sayılmaz. Essential'ın aylık oyunları bu sürümde yoktur.
-- PlayStation; Brezilya, Rusya ve Sırbistan için liste yayınlamaz.
+The extension is not on addons.mozilla.org yet. To try it, you need Firefox 140 or later:
 
-## Testler
+1. Download or clone this repository.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and select `steam-ps-plus/manifest.json`.
+4. Open any game page on the [Steam store](https://store.steampowered.com/).
 
-`node --test`
+Firefox removes temporary add-ons when it closes, so you need to load it again after a restart.
 
-## Yayın
+## Settings
 
-Yayınlamadan önce [YAYIN-ONCESI.md](YAYIN-ONCESI.md) listesi tamamlanmalı.
+Click the extension's toolbar icon to change these:
+
+| Setting | Default |
+| --- | --- |
+| Language | Browser language, or English if it is not supported |
+| PS Plus and price country | The country Steam detects, or Türkiye if it is not supported |
+| Games to show (Extra and Deluxe/Premium, or Extra only) | Both tiers |
+| Show PS Store price on game pages | Off |
+
+## Permissions and privacy
+
+The extension has no server of its own and collects no analytics. Settings and cached lists stay in your browser. It contacts only these services:
+
+| Address | Why | When |
+| --- | --- | --- |
+| `www.playstation.com` | PS Plus catalog of the selected country | When the cached list is missing or older than 12 hours, or when you refresh it |
+| `api.steampowered.com` | English names of the games shown on store cards | While browsing the Steam store |
+| `store.steampowered.com` | English name of the current game | On game pages, if Steam is not in English or Turkish |
+| `store.playstation.com`, `web.np.playstation.com` | Price of the current game; its name may be sent to PS Store search | Only if you turn on prices |
+
+Firefox asks for access to the two PS Store addresses when you turn on prices. While the setting is off, no request is sent to them.
+
+## How it works
+
+- **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
+- **Matching:** Steam and PlayStation share no common game ID, so games are matched by name. There is no "close enough" matching, because a wrong "included" is worse than a missing one. Exceptions are listed by hand in [`overrides.js`](steam-ps-plus/lib/overrides.js).
+- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. Prices are cached for one hour.
+
+## Known limitations
+
+- PS Plus Essential monthly games are not covered, and time-limited game trials do not count as included.
+- Brazil, Russia and Serbia are missing because PlayStation publishes no list for them. The Philippines and Vietnam are missing because PS Plus is not sold there.
+- Only the standard edition's price is shown. If a game is sold only as another edition or under a different name, its price may be missing.
+- Discounts available only to PS Plus members are not shown.
+
+If a game is matched incorrectly or not found, please open an issue with its Steam link and your selected country.
+
+## Development
+
+There is no build step and there are no dependencies. Run the tests with [Node.js](https://nodejs.org/):
+
+```sh
+node --test
+```
+
+| Path | Contents |
+| --- | --- |
+| `steam-ps-plus/background.js` | Downloads and caches catalogs and prices |
+| `steam-ps-plus/content.js` | Box on game pages |
+| `steam-ps-plus/badges.js` | Labels on store cards and list rows |
+| `steam-ps-plus/popup/` | Settings menu |
+| `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
+| `tests/` | Tests |
+
+To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
+
+Code comments and the [pre-release checklist](YAYIN-ONCESI.md) are in Turkish.

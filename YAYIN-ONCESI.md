@@ -12,7 +12,7 @@ Eklenti herkese açık yayınlanmadan önce bu listenin tamamı kontrol edilecek
 
 - [x] Eklentinin adı "PlayStation Plus on Steam". Benzer eklentilere bakıldı, ad uygun bulundu (karar: proje sahibi, 28.12.2026).
 - [ ] "Steam", "PS Plus", "PlayStation" yalnızca eklentinin ne yaptığını anlatmak için geçiyor.
-- [ ] Tanıtım metninde ve README'de "Sony Interactive Entertainment ve Valve ile bağlantılı değildir, onlar tarafından onaylanmamıştır" notu var.
+- [ ] Tanıtım metninde ve README'de "Sony Interactive Entertainment ve Valve ile bağlantılı değildir, onlar tarafından onaylanmamıştır" notu var. (README'ye eklendi; tanıtım metni yazılınca ona da eklenecek.)
 
 ## Kurallar ve veri kaynakları
 
