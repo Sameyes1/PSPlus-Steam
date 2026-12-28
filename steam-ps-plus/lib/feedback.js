@@ -5,11 +5,19 @@ globalThis.PSPlusFeedback = (() => {
   // Değerler formdaki seçeneklerle birebir aynı olmalı; formda değişirse burada da değişmeli.
   const TYPES = { bug: "Bug / Hata", request: "Request / İstek" };
 
-  function url({ type, game, info }) {
+  // Sürüm ve ayarlar "teknik veri" sayılır; yalnızca kullanıcı Firefox'ta buna izin verdiyse eklenir.
+  // İzin sayfa betiklerinden okunamaz, onlar arka plana sorar.
+  async function technicalAllowed(api) {
+    const { data_collection: granted = [] } = await api.permissions.getAll();
+    return granted.includes("technicalAndInteraction");
+  }
+
+  // `info` oyunla ilgili bilgiler, `technical` sürüm ve ayarlar (izin yoksa verilmez).
+  function url({ type, game, info, technical }) {
     const query = new URLSearchParams({ usp: "pp_url", "entry.1120898803": TYPES[type] });
     if (game) query.set("entry.631101854", game);
-    const lines = Object.entries(info).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`);
-    query.set("entry.1559325408", lines.join("\n"));
+    const lines = Object.entries({ ...info, ...technical }).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`);
+    if (lines.length) query.set("entry.1559325408", lines.join("\n"));
     return `${FORM}?${query}`;
   }
 
@@ -24,5 +32,5 @@ globalThis.PSPlusFeedback = (() => {
     }).join("; ");
   }
 
-  return { url, priceSummary };
+  return { url, priceSummary, technicalAllowed };
 })();

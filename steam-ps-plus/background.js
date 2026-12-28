@@ -185,7 +185,9 @@ async function getPrice({ country, name, appId }) {
 }
 
 // İzin penceresi menüyü kapatabildiği için ayarı menü değil, iznin kendisi açar.
-api.permissions.onAdded.addListener(async () => {
+api.permissions.onAdded.addListener(async ({ origins = [] }) => {
+  // Başka bir izin (ör. teknik veri) verilince kapalı fiyat ayarı açılmasın.
+  if (!STORE_ORIGINS.origins.some((origin) => origins.includes(origin))) return;
   if (await api.permissions.contains(STORE_ORIGINS)) await api.storage.local.set({ showPrice: true });
 });
 
@@ -195,6 +197,10 @@ api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       console.error("PS Store fiyatı alınamadı:", error);
       sendResponse({ error: "network" });
     });
+    return true;
+  }
+  if (message?.type === "technicalAllowed") {
+    PSPlusFeedback.technicalAllowed(api).then(sendResponse, () => sendResponse(false));
     return true;
   }
   if (!["lookup", "lookupMany", "refresh"].includes(message?.type)) return;

@@ -49,7 +49,7 @@ The extension has no server of its own and collects no analytics. Settings and c
 
 Firefox asks for access to the two PS Store addresses when you turn on prices. While the setting is off, no request is sent to them.
 
-The "Wrong?" link on game pages and the "Report a bug" / "Send a request" buttons in the menu open a Google Form. Only when you click one, the form opens pre-filled with the extension version and your settings, plus the game's name and the result shown if you came from a game page. Nothing is submitted until you press Submit, but Google receives the pre-filled values when the form opens.
+The "Wrong?" link on game pages and the "Report a bug" / "Send a request" buttons in the menu open a Google Form. Only when you click one, the form opens, pre-filled with the game's name, its Steam link and the result shown if you came from a game page. The extension version and your settings are added only if you allowed "technical and interaction data" in Firefox. Nothing is submitted until you press Submit, but Google receives the pre-filled values when the form opens.
 
 ## How it works
 
@@ -64,7 +64,7 @@ The "Wrong?" link on game pages and the "Report a bug" / "Send a request" button
 - Only the standard edition's price is shown. If a game is sold only as another edition or under a different name, its price may be missing.
 - Discounts tied to other subscriptions, such as EA Play, are not shown.
 
-If a game is matched incorrectly or not found, please open an issue with its Steam link, your selected country and the extension version.
+If a game is matched incorrectly or not found, use the "Wrong?" link in the box on the game's page or open an issue here.
 
 ## Development
 
@@ -86,4 +86,8 @@ node --test
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
 
-Code comments and the [pre-release checklist](YAYIN-ONCESI.md) are in Turkish.
+Code comments are in Turkish.
+
+## License
+
+[MIT](LICENSE)

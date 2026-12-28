@@ -55,7 +55,7 @@
   }
 
   // "Hatalı mı?" bağlantısı: form, kutuda o an görünen sonuçla dolu açılır.
-  function updateReport(result, price) {
+  function updateReport(technicalAllowed, result, price) {
     const item = result?.match?.item;
     report.textContent = t("reportLink");
     report.title = t("reportNote");
@@ -66,6 +66,8 @@
         Steam: `https://store.steampowered.com/app/${appId}/`,
         "PS Plus": item ? `${item.tier === "extra" ? "Extra" : byCode[country].topTier}, ${item.names[0]} (${item.id})` : result?.error ? "error" : "not included",
         Price: PSPlusFeedback.priceSummary(price),
+      },
+      technical: technicalAllowed && {
         Country: country,
         Language: language,
         "Extra only": extraOnly && "yes",
@@ -178,13 +180,15 @@
     if (request !== latest) return;
     if (!result || result.error) showError(result?.error);
     else showResult(result);
-    updateReport(result);
+    const technicalAllowed = await api.runtime.sendMessage({ type: "technicalAllowed" }).catch(() => false);
+    if (request !== latest) return;
+    updateReport(technicalAllowed, result);
 
     if (!showPrice) return;
     const price = await api.runtime.sendMessage({ type: "price", country, name, appId }).catch(() => ({ error: "network" }));
     if (request !== latest) return;
     renderPrice(price);
-    updateReport(result, price);
+    updateReport(technicalAllowed, result, price);
   }
 
   onSettingsChange((next) => {

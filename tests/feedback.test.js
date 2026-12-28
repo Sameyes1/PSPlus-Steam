@@ -1,16 +1,26 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../steam-ps-plus/lib/feedback.js");
-const { url, priceSummary } = PSPlusFeedback;
+const { url, priceSummary, technicalAllowed } = PSPlusFeedback;
 
 test("form adresi alanları doğru doldurur, boş bilgiyi atlar", () => {
   const query = new URL(url({ type: "bug", game: "Ratchet & Clank: Rift Apart", info: { Country: "TR", Price: "" } })).searchParams;
   assert.equal(query.get("entry.1120898803"), "Bug / Hata");
   assert.equal(query.get("entry.631101854"), "Ratchet & Clank: Rift Apart");
   assert.equal(query.get("entry.1559325408"), "Country: TR");
-  const request = new URL(url({ type: "request", info: { Version: "1" } })).searchParams;
+  const request = new URL(url({ type: "request", technical: { Version: "1" } })).searchParams;
+  assert.equal(request.get("entry.1559325408"), "Version: 1");
   assert.equal(request.get("entry.1120898803"), "Request / İstek");
   assert.equal(request.has("entry.631101854"), false);
+});
+
+test("teknik veri izni yoksa sürüm ve ayarlar forma girmez", async () => {
+  const query = new URL(url({ type: "request", technical: false })).searchParams;
+  assert.equal(query.has("entry.1559325408"), false);
+  const api = (granted) => ({ permissions: { getAll: async () => granted } });
+  assert.equal(await technicalAllowed(api({ data_collection: ["technicalAndInteraction"] })), true);
+  assert.equal(await technicalAllowed(api({ data_collection: ["websiteContent"] })), false);
+  assert.equal(await technicalAllowed(api({})), false);
 });
 
 test("fiyat özeti", () => {

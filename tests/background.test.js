@@ -5,6 +5,7 @@ const store = {};
 const session = {};
 const urls = [];
 let listener;
+let permissionAdded;
 let online = true;
 let allowed = true;
 let fetchCount = 0;
@@ -13,7 +14,7 @@ let emptyList = false;
 globalThis.browser = {
   storage: { local: { get: async (k) => ({ [k]: store[k] }), set: async (o) => Object.assign(store, o) },
     session: { get: async (k) => ({ [k]: session[k] }), set: async (o) => Object.assign(session, o) } },
-  permissions: { contains: async () => allowed, onAdded: { addListener() {} } },
+  permissions: { contains: async () => allowed, onAdded: { addListener: (fn) => (permissionAdded = fn) } },
   runtime: { onMessage: { addListener: (fn) => (listener = fn) } },
 };
 globalThis.fetch = async (url) => {
@@ -73,4 +74,13 @@ test("fiyat ayarı kapalıyken ya da izin yokken PS Store'a istek gitmez", async
   allowed = true;
   assert.deepEqual(await ask(), { error: "network" });
   assert.equal(urls.filter((u) => u.includes("web.np")).length, 1);
+});
+
+test("fiyat ayarını yalnızca PS Store izni açar", async () => {
+  allowed = true;
+  store.showPrice = false;
+  await permissionAdded({ permissions: [], origins: [], data_collection: ["technicalAndInteraction"] });
+  assert.equal(store.showPrice, false);
+  await permissionAdded({ permissions: [], origins: ["https://store.playstation.com/*", "https://web.np.playstation.com/*"] });
+  assert.equal(store.showPrice, true);
 });

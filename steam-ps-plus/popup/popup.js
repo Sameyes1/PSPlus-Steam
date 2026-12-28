@@ -90,11 +90,12 @@ refresh.addEventListener("click", async () => {
   refresh.disabled = false;
 });
 
-function openFeedback(type) {
-  api.tabs.create({
+async function openFeedback(type) {
+  const technical = await PSPlusFeedback.technicalAllowed(api);
+  await api.tabs.create({
     url: PSPlusFeedback.url({
       type,
-      info: {
+      technical: technical && {
         Country: select.value,
         Language: language,
         Games: tiers.value === "extra" ? "Extra only" : "all",
@@ -121,6 +122,7 @@ document.getElementById("request").addEventListener("click", () => openFeedback(
   member.disabled = consoles.disabled = !price.checked;
   document.getElementById("version").textContent = `v${api.runtime.getManifest().version}`;
   showTierNames();
+  document.querySelector(".note").hidden = !(await PSPlusFeedback.technicalAllowed(api));
   allow.hidden = await api.permissions.contains(ORIGIN);
   showStatus();
 })();

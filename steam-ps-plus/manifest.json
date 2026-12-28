@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PlayStation Plus on Steam",
   "description": "__MSG_description__",
-  "version": "0.10.0",
+  "version": "1.0.0",
   "default_locale": "en",
   "icons": {
     "48": "icons/icon.svg",
@@ -24,6 +24,7 @@
       "lib/overrides.js",
       "lib/match.js",
       "lib/prices.js",
+      "lib/feedback.js",
       "background.js"
     ]
   },
@@ -61,11 +62,14 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "steam-ps-plus@extension.local",
+      "id": "playstation-plus-on-steam@sameyes",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
-          "none"
+          "websiteContent"
+        ],
+        "optional": [
+          "technicalAndInteraction"
         ]
       }
     }
