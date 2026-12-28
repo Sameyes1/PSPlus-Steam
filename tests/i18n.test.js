@@ -17,7 +17,7 @@ test("her dilde aynı metinler ve aynı yer tutucular var", () => {
 
 test("kullanılan her metin anahtarı tanımlı", () => {
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-  const used = [...read("popup/popup.html").matchAll(/data-i18n="(\w+)"/g)].map((m) => m[1]);
+  const used = [...read("popup/popup.html").matchAll(/data-i18n(?:-title|-label)?="(\w+)"/g)].map((m) => m[1]);
   for (const file of ["content.js", "popup/popup.js"]) {
     for (const [, args] of read(file).matchAll(/\bt\(([^;]*?)\)/g)) {
       used.push(...[...args.matchAll(/"(\w+)"/g)].map((m) => m[1]).filter((key) => key !== "extra"));
@@ -31,5 +31,5 @@ test("dil seçimi: kayıtlı, tarayıcı, İngilizce", () => {
   assert.equal(resolve("de", "tr-TR"), "de");
   assert.equal(resolve("auto", "tr-TR"), "tr");
   assert.equal(resolve(undefined, "pt-BR"), "en");
-  assert.equal(translate("tr", "tierBoth", { top: "Deluxe" }), "Extra ve Deluxe");
+  assert.equal(translate("tr", "tierTop", { top: "Deluxe" }), "Yalnızca Deluxe");
 });

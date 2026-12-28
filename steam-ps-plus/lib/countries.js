@@ -18,11 +18,24 @@ globalThis.PSPlusCountries = (() => {
   add(DELUXE, "Deluxe");
   add(PREMIUM, "Premium");
 
+  // PS Store'un o ülkede kullandığı para birimi; ülkenin kendi parasından farklı olabilir (ör. Kuveyt: USD).
+  const CURRENCIES = {
+    USD: "AR BH BO CL CO CR EC GT KW LB OM PA PE PY QA SV US UY",
+    EUR: "AT BE BG CY DE ES FI FR GR HR IE IS IT LU MT NL PT SI SK",
+    AED: "AE", AUD: "AU", CAD: "CA", CHF: "CH", CZK: "CZ", DKK: "DK", GBP: "GB", HKD: "HK", HNL: "HN",
+    HUF: "HU", IDR: "ID", ILS: "IL", INR: "IN", JPY: "JP", KRW: "KR", MXN: "MX", MYR: "MY", NIO: "NI",
+    NOK: "NO", NZD: "NZ", PLN: "PL", RON: "RO", SAR: "SA", SEK: "SE", SGD: "SG", THB: "TH", TL: "TR",
+    TWD: "TW", UAH: "UA", ZAR: "ZA",
+  };
+  for (const [currency, codes] of Object.entries(CURRENCIES)) {
+    for (const code of codes.split(" ")) byCode[code].currency = currency;
+  }
+
   // Ülke adları, eklentinin diline göre adlandırılıp sıralanır.
   function list(language) {
     const names = new Intl.DisplayNames([language], { type: "region" });
     return Object.keys(byCode)
-      .map((code) => ({ code, name: names.of(code) }))
+      .map((code) => ({ code, name: names.of(code), currency: byCode[code].currency }))
       .sort((a, b) => a.name.localeCompare(b.name, language));
   }
 

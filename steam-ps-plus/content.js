@@ -82,9 +82,10 @@
       // Tek fiyat "Store" bağlantısının yanında, PS4 ve PS5 fiyatları ayrıysa altında birer satırdır.
       const line = offers.length === 1 ? row : el("div", "psplus-offer");
       if (line !== row) body.append(line);
-      if (labelConsoles) line.append(...offer.consoles.map(deviceChip));
+      const chips = () => (labelConsoles ? offer.consoles.map(deviceChip) : []);
+      line.append(...chips());
       line.append(...amount(offer));
-      if (offer.member) line.after(memberRow(offer.member));
+      if (offer.member) line.after(memberRow(offer.member, chips()));
     }
   }
 
@@ -104,9 +105,9 @@
     return [...parts, el("span", "psplus-price", final)];
   }
 
-  function memberRow({ final, percent }) {
+  function memberRow({ final, percent }, chips) {
     const row = el("div", "psplus-member");
-    row.append(el("span", "psplus-member-label", "PS Plus"));
+    row.append(el("span", "psplus-member-label", "PS Plus"), ...chips);
     if (percent) row.append(el("span", "psplus-percent", percent));
     row.append(el("span", "psplus-price", final));
     return row;
@@ -119,7 +120,9 @@
     if (included) {
       const { item } = match;
       const tier = el("div", "psplus-tier");
-      tier.append(el("span", "", t(item.tier === "extra" ? "tierBoth" : "tierTop", { top: topTier })));
+      const tierText = el("span");
+      tierText.append(...PSPlusI18n.tierNodes(item.tier === "extra" ? `Extra / ${topTier}` : t("tierTop", { top: topTier })));
+      tier.append(tierText);
       tier.append(...[...item.devices].sort().map(deviceChip));
       content.push(tier);
       content.push(storeRow(`https://store.playstation.com/${locale}/concept/${item.id}`));

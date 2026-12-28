@@ -59,6 +59,7 @@ test("ülke listesi tutarlı", () => {
   for (const { code, name } of PSPlusCountries.list("tr")) {
     assert.match(PSPlusCountries.byCode[code].locale, /^[a-z]{2}-[a-z]{2}$/);
     assert.notEqual(name, code);
+    assert.match(PSPlusCountries.byCode[code].currency, /^([A-Z]{3}|TL)$/, code);
   }
 });
 

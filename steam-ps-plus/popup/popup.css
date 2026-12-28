@@ -1,14 +1,42 @@
-body { width: 260px; margin: 0; padding: 14px; box-sizing: border-box; background: #1b2838; color: #c6d4df; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; }
-h1 { margin: 0 0 10px; font-size: 15px; color: #fff; }
+body { width: 290px; margin: 0; padding: 14px; box-sizing: border-box; background: #1b2838; color: #c6d4df; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+header img { flex: none; }
+h1 { flex: 1; margin: 0; font-size: 15px; line-height: 1.3; color: #fff; }
 label { display: block; margin-bottom: 4px; }
-.check { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; cursor: pointer; }
-.check input { margin: 0; flex: none; }
-.sub { margin-left: 22px; }
-.sub:has(:disabled) { opacity: 0.5; cursor: default; }
-#version { margin-top: 4px; min-height: 0; font-size: 11px; text-align: right; }
-select { margin-bottom: 10px; }
-select, button { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #3d5a73; border-radius: 3px; background: #22384d; color: #fff; font: inherit; }
-button { margin-top: 6px; cursor: pointer; }
-button:hover { background: #2d4b66; }
-button:disabled { opacity: 0.6; cursor: default; }
+
+select, button { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #3d5a73; border-radius: 4px; background-color: #22384d; color: #fff; font: inherit; cursor: pointer; }
+select { margin-bottom: 12px; }
+select:hover, button:hover, .colored:hover, .language:hover { background-color: #2d4b66; }
+button { margin-top: 2px; }
+button + button { margin-top: 8px; }
+button:disabled, select:disabled { opacity: 0.6; cursor: default; }
+:focus-visible, .language:has(:focus-visible), .colored:has(:focus-visible) { outline: 2px solid #67c1f5; outline-offset: 1px; }
+
+.language { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #3d5a73; border-radius: 4px; background: #22384d; }
+.language svg { fill: none; stroke: #c6d4df; stroke-width: 1.3; }
+.language select { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; }
+
+.colored { position: relative; margin-bottom: 12px; border: 1px solid #3d5a73; border-radius: 4px; background: #22384d; }
+.colored span { color: #fff; }
+.colored > span { display: block; padding: 6px 24px 6px 8px; line-height: normal; }
+.colored::after { content: ""; position: absolute; right: 7px; top: 50%; width: 5px; height: 5px; margin-top: -5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.colored select { position: absolute; inset: 0; z-index: 1; height: 100%; margin: 0; opacity: 0; }
+/* Oyun sayfası ve mağaza etiketleriyle aynı renkler (content.css). */
+.colored .psplus-tier-extra { color: #ffce21; }
+.colored .psplus-tier-top { color: #4db8ff; }
+
+.switch { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; line-height: 1.35; cursor: pointer; }
+.switch input { appearance: none; flex: none; position: relative; width: 34px; height: 18px; margin: 0; border-radius: 9px; background: #3d5a73; cursor: inherit; transition: background-color 0.15s; }
+.switch input::before { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.switch input:checked { background: #0070d1; }
+.switch input:checked::before { transform: translateX(16px); }
+.switch:has(:disabled) { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }
+
+.sub { margin: 0 0 14px 16px; padding-left: 12px; border-left: 2px solid #2d4b66; }
+.sub .switch { margin-bottom: 0; }
+.sub:has(:disabled) { opacity: 0.5; }
+.sub select:disabled { opacity: 1; }
+
 p { margin: 10px 0 0; min-height: 1.5em; color: #8f98a0; }
+#version { margin-top: 4px; min-height: 0; font-size: 11px; text-align: right; }

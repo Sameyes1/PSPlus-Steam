@@ -6,6 +6,7 @@ const STORE_ORIGINS = { origins: ["https://store.playstation.com/*", "https://we
 const languageSelect = document.getElementById("language");
 const select = document.getElementById("country");
 const tiers = document.getElementById("tiers");
+const tiersText = document.getElementById("tiers-text");
 const price = document.getElementById("price");
 const member = document.getElementById("member");
 const consoles = document.getElementById("consoles");
@@ -20,19 +21,22 @@ function applyLanguage(saved) {
   language = PSPlusI18n.resolve(saved, api.i18n.getUILanguage());
   document.documentElement.lang = language;
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+  for (const node of document.querySelectorAll("[data-i18n-title]")) node.title = t(node.dataset.i18nTitle);
+  for (const node of document.querySelectorAll("[data-i18n-label]")) node.setAttribute("aria-label", t(node.dataset.i18nLabel));
 
   languageSelect.replaceChildren(new Option(t("languageAuto"), "auto"));
   for (const { code, name } of PSPlusI18n.languages) languageSelect.append(new Option(name, code));
   languageSelect.value = PSPlusI18n.languages.some(({ code }) => code === saved) ? saved : "auto";
 
   const country = select.value;
-  select.replaceChildren(...list(language).map(({ code, name }) => new Option(name, code)));
+  select.replaceChildren(...list(language).map(({ code, name, currency }) => new Option(`${name} / ${currency}`, code)));
   if (country) select.value = country;
 }
 
 // Üst seviyenin adı ülkeye göre Deluxe ya da Premium.
 function showTierNames() {
-  tiers.options[0].textContent = t("tierBoth", { top: byCode[select.value].topTier });
+  tiers.options[0].textContent = `Extra / ${byCode[select.value].topTier}`;
+  tiersText.replaceChildren(...PSPlusI18n.tierNodes(tiers.selectedOptions[0].textContent));
 }
 
 async function showStatus() {
@@ -57,7 +61,10 @@ select.addEventListener("change", async () => {
   showStatus();
 });
 
-tiers.addEventListener("change", () => api.storage.local.set({ extraOnly: tiers.value === "extra" }));
+tiers.addEventListener("change", () => {
+  showTierNames();
+  api.storage.local.set({ extraOnly: tiers.value === "extra" });
+});
 
 // İzin yalnızca ayar açılırken istenir; reddedilirse kutu işaretsiz kalır.
 price.addEventListener("change", async () => {
