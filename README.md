@@ -1,6 +1,6 @@
 # PlayStation Plus on Steam
 
-A Firefox extension that shows, right on the Steam store, whether a game is in the PlayStation Plus **Extra** or **Deluxe/Premium** catalog of the country you choose.
+A Firefox and Chrome extension that shows, right on the Steam store, whether a game is in the PlayStation Plus **Extra** or **Deluxe/Premium** catalog of the country you choose.
 
 > This is an unofficial project. It is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment or Valve. PlayStation, PlayStation Plus and Steam are trademarks of their respective owners.
 
@@ -22,6 +22,14 @@ The extension is not on addons.mozilla.org yet. To try it, you need Firefox 140 
 4. Open any game page on the [Steam store](https://store.steampowered.com/).
 
 Firefox removes temporary add-ons when it closes, so you need to load it again after a restart.
+
+### Chrome
+
+You need Chrome 120 or later and [Node.js](https://nodejs.org/):
+
+1. Download or clone this repository and run `node chrome/build.mjs`.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `dist/chrome` folder.
 
 ## Settings
 
@@ -47,9 +55,11 @@ The extension has no server of its own and collects no analytics. Settings and c
 | `store.steampowered.com` | English name of the current game | On game pages, if Steam is not in English or Turkish |
 | `store.playstation.com`, `web.np.playstation.com` | Price of the current game; its name may be sent to PS Store search | Only if you turn on prices |
 
-Firefox asks for access to the two PS Store addresses when you turn on prices. While the setting is off, no request is sent to them.
+The browser asks for access to the two PS Store addresses when you turn on prices. While the setting is off, no request is sent to them.
 
-The "Wrong?" link on game pages and the "Report a bug" / "Send a request" buttons in the menu open a Google Form. Only when you click one, the form opens, pre-filled with the game's name, its Steam link and the result shown if you came from a game page. The extension version and your settings are added only if you allowed "technical and interaction data" in Firefox. Nothing is submitted until you press Submit, but Google receives the pre-filled values when the form opens.
+The "Wrong?" link on game pages and the "Report a bug" / "Send a request" buttons in the menu open a Google Form. Only when you click one, the form opens, pre-filled with the game's name, its Steam link and the result shown if you came from a game page. The extension version and your settings are added too; in Firefox, only if you allowed "technical and interaction data". Nothing is submitted until you press Submit, but Google receives the pre-filled values when the form opens.
+
+The full text is in the [privacy policy](PRIVACY.md).
 
 ## How it works
 
@@ -68,7 +78,7 @@ If a game is matched incorrectly or not found, use the "Wrong?" link in the box 
 
 ## Development
 
-There is no build step and there are no dependencies. Run the tests with [Node.js](https://nodejs.org/):
+There are no dependencies. Firefox runs the `steam-ps-plus` folder as it is; `node chrome/build.mjs` creates the Chrome package from the same code in `dist/`. Run the tests with [Node.js](https://nodejs.org/):
 
 ```sh
 node --test
@@ -82,6 +92,7 @@ node --test
 | `steam-ps-plus/badges.js` | Labels on store cards and list rows |
 | `steam-ps-plus/popup/` | Settings menu |
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
+| `chrome/` | Chrome package builder and PNG icons |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.

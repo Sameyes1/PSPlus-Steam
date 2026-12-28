@@ -19,6 +19,8 @@ button:disabled, select:disabled { opacity: 0.6; cursor: default; }
 .colored { position: relative; margin-bottom: 12px; border: 1px solid #3d5a73; border-radius: 4px; background: #22384d; }
 .colored span { color: #fff; }
 .colored > span { display: block; padding: 6px 24px 6px 8px; line-height: normal; }
+/* Chrome seçim kutusunun içine kendiliğinden biraz boşluk ekler; renkli yazı da ona uyar. */
+@supports not (-moz-appearance: none) { .colored > span { padding: 7px 24px 7px 12px; } }
 .colored::after { content: ""; position: absolute; right: 7px; top: 50%; width: 5px; height: 5px; margin-top: -5px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .colored select { position: absolute; inset: 0; z-index: 1; height: 100%; margin: 0; opacity: 0; }
 /* Oyun sayfası ve mağaza etiketleriyle aynı renkler (content.css). */

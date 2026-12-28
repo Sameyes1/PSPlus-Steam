@@ -7,7 +7,9 @@ globalThis.PSPlusFeedback = (() => {
 
   // Sürüm ve ayarlar "teknik veri" sayılır; yalnızca kullanıcı Firefox'ta buna izin verdiyse eklenir.
   // İzin sayfa betiklerinden okunamaz, onlar arka plana sorar.
+  // Chrome'da böyle bir izin yoktur; orada neyin ekleneceği düğmelerin altında yazar.
   async function technicalAllowed(api) {
+    if (!api.runtime.getManifest().browser_specific_settings) return true;
     const { data_collection: granted = [] } = await api.permissions.getAll();
     return granted.includes("technicalAndInteraction");
   }

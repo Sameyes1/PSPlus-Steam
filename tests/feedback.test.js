@@ -17,10 +17,14 @@ test("form adresi alanları doğru doldurur, boş bilgiyi atlar", () => {
 test("teknik veri izni yoksa sürüm ve ayarlar forma girmez", async () => {
   const query = new URL(url({ type: "request", technical: false })).searchParams;
   assert.equal(query.has("entry.1559325408"), false);
-  const api = (granted) => ({ permissions: { getAll: async () => granted } });
+  const api = (granted, manifest = { browser_specific_settings: {} }) => ({
+    permissions: { getAll: async () => granted },
+    runtime: { getManifest: () => manifest },
+  });
   assert.equal(await technicalAllowed(api({ data_collection: ["technicalAndInteraction"] })), true);
   assert.equal(await technicalAllowed(api({ data_collection: ["websiteContent"] })), false);
   assert.equal(await technicalAllowed(api({})), false);
+  assert.equal(await technicalAllowed(api({}, {})), true, "Chrome");
 });
 
 test("fiyat özeti", () => {
