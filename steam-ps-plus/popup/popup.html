@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Steam'de PS Plus</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>Steam'de PS Plus</h1>
+    <label for="country">PS Plus ülkesi</label>
+    <select id="country"></select>
+    <label for="tiers">Gösterilecek oyunlar</label>
+    <select id="tiers">
+      <option value="all"></option>
+      <option value="extra">Yalnızca Extra</option>
+    </select>
+    <button id="allow" type="button" hidden>playstation.com erişimine izin ver</button>
+    <button id="refresh" type="button">Oyun listesini şimdi yenile</button>
+    <p id="status" role="status"></p>
+    <script src="../lib/countries.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

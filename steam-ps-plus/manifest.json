@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Steam'de PS Plus",
+  "description": "Steam mağazasındaki oyunların, seçtiğin ülkede PlayStation Plus Extra veya Deluxe/Premium kataloğunda olup olmadığını gösterir.",
+  "version": "0.4.2",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.playstation.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "lib/countries.js",
+      "lib/overrides.js",
+      "lib/match.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://store.steampowered.com/*"
+      ],
+      "js": [
+        "lib/countries.js",
+        "lib/page.js",
+        "badges.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://store.steampowered.com/app/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_title": "Steam'de PS Plus",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "steam-ps-plus@extension.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

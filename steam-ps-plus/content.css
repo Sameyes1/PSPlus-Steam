@@ -1,0 +1,98 @@
+#psplus-box {
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #8f98a0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#psplus-box .psplus-title {
+  padding: 8px 12px 8px 34px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #c6d4df;
+  font-size: 14px;
+  position: relative;
+}
+#psplus-box .psplus-title::before {
+  content: "+";
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #4b5966;
+  color: #fff;
+  font: bold 16px/16px Arial, sans-serif;
+  text-align: center;
+}
+#psplus-box .psplus-body { padding: 8px 12px; }
+#psplus-box .psplus-label { font-size: 12px; }
+#psplus-box .psplus-tier { color: #ffce21; font-size: 14px; }
+#psplus-box .psplus-devices { display: flex; gap: 5px; margin: 5px 0 3px; }
+#psplus-box .psplus-device {
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #003791;
+  color: #fff;
+  font: bold 11px/18px Arial, sans-serif;
+}
+#psplus-box .psplus-device[data-device="PS5"] { background: #fff; color: #10141c; }
+#psplus-box .psplus-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: #67c1f5; font-size: 13px; }
+#psplus-box .psplus-link::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Crect x=%222%22 y=%226%22 width=%2216%22 height=%2213%22 rx=%223%22 fill=%22%230070d1%22/%3E%3Cpath d=%22M6.5 10V5.5a3.5 3.5 0 0 1 7 0V10%22 fill=%22none%22 stroke=%22%23ffce21%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#psplus-box .psplus-link:hover { color: #fff; }
+#psplus-box[data-state="included"] .psplus-title { color: #ffce21; }
+#psplus-box[data-state="included"] .psplus-title::before { background: #0070d1; color: #ffce21; }
+#psplus-box .psplus-retry {
+  border: 1px solid rgba(103, 193, 245, 0.25);
+  border-radius: 2px;
+  background: #1b2838;
+  color: #c6d4df;
+  font: inherit;
+  padding: 2px 6px;
+}
+#psplus-box .psplus-retry { margin-top: 6px; cursor: pointer; }
+
+/* Sol üst köşe Steam'in kendi işaretlerine ve Game Pass etiketine ayrıldı. */
+.psplus-badge {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px 3px 4px;
+  border-radius: 3px;
+  background: rgba(16, 24, 34, 0.88);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: bold 11px/16px "Motiva Sans", Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.psplus-badge::before {
+  content: "+";
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #0070d1;
+  color: #ffce21;
+  font: bold 14px/14px Arial, sans-serif;
+  text-align: center;
+}
+.psplus-badge-extra { color: #ffce21; }
+.psplus-badge-top { color: #4db8ff; }
+.psplus-badge-inline {
+  position: static;
+  display: inline-flex;
+  flex: none;
+  margin: 0 0 0 8px;
+  padding: 1px 6px 1px 3px;
+  vertical-align: middle;
+}
+.psplus-positioned { position: relative; }
