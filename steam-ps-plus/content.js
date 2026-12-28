@@ -32,6 +32,11 @@
   box.id = "psplus-box";
   const title = el("div", "psplus-title");
   const body = el("div", "psplus-body");
+  const heading = el("span");
+  const report = el("a", "psplus-report");
+  report.target = "_blank";
+  report.rel = "noopener noreferrer";
+  title.append(heading, report);
   box.append(title, body);
   column.prepend(box);
 
@@ -42,20 +47,41 @@
   const t = (key, values) => PSPlusI18n.translate(language, key, values);
   const name = await gameName();
 
-  function show(state, heading, ...content) {
+  function show(state, text, ...content) {
     box.dataset.state = state;
-    title.textContent = heading;
+    heading.textContent = text;
+    report.hidden = state === "loading";
     body.replaceChildren(...content);
+  }
+
+  // "Hatalı mı?" bağlantısı: form, kutuda o an görünen sonuçla dolu açılır.
+  function updateReport(result, price) {
+    const item = result?.match?.item;
+    report.textContent = t("reportLink");
+    report.title = t("reportNote");
+    report.href = PSPlusFeedback.url({
+      type: "bug",
+      game: name,
+      info: {
+        Steam: `https://store.steampowered.com/app/${appId}/`,
+        "PS Plus": item ? `${item.tier === "extra" ? "Extra" : byCode[country].topTier}, ${item.names[0]} (${item.id})` : result?.error ? "error" : "not included",
+        Price: PSPlusFeedback.priceSummary(price),
+        Country: country,
+        Language: language,
+        "Extra only": extraOnly && "yes",
+        Version: api.runtime.getManifest().version,
+      },
+    });
   }
 
   function showError(code) {
     const retry = el("button", "psplus-retry", t("retry"));
     retry.type = "button";
     retry.addEventListener("click", update);
-    const [heading, text] = code === "permission"
+    const [errorTitle, text] = code === "permission"
       ? [t("permissionTitle"), t("permissionText")]
       : [t("listErrorTitle"), t("listErrorText")];
-    show("error", heading, el("div", "psplus-label", text), retry);
+    show("error", errorTitle, el("div", "psplus-label", text), retry);
   }
 
   function storeRow(url) {
@@ -152,10 +178,13 @@
     if (request !== latest) return;
     if (!result || result.error) showError(result?.error);
     else showResult(result);
+    updateReport(result);
 
     if (!showPrice) return;
     const price = await api.runtime.sendMessage({ type: "price", country, name, appId }).catch(() => ({ error: "network" }));
-    if (request === latest) renderPrice(price);
+    if (request !== latest) return;
+    renderPrice(price);
+    updateReport(result, price);
   }
 
   onSettingsChange((next) => {

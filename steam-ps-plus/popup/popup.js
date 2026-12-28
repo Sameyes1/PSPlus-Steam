@@ -90,6 +90,24 @@ refresh.addEventListener("click", async () => {
   refresh.disabled = false;
 });
 
+function openFeedback(type) {
+  api.tabs.create({
+    url: PSPlusFeedback.url({
+      type,
+      info: {
+        Country: select.value,
+        Language: language,
+        Games: tiers.value === "extra" ? "Extra only" : "all",
+        Prices: price.checked ? `${consoles.value === "both" ? "PS4/PS5" : "PS5"}${member.checked ? ", member" : ""}` : "off",
+        Version: api.runtime.getManifest().version,
+      },
+    }),
+  });
+  window.close();
+}
+document.getElementById("bug").addEventListener("click", () => openFeedback("bug"));
+document.getElementById("request").addEventListener("click", () => openFeedback("request"));
+
 (async () => {
   applyLanguage((await api.storage.local.get("language")).language);
   const { country } = await api.storage.local.get("country");

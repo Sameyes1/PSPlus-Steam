@@ -18,7 +18,8 @@ Eklenti herkese açık yayınlanmadan önce bu listenin tamamı kontrol edilecek
 
 - [ ] Mozilla'nın güncel eklenti ve marka kuralları okundu.
 - [ ] PlayStation ve Steam'in kullanım koşulları, verinin alınma şekli açısından okundu (playstation.com oyun listesi belgelenmiş bir API değil).
-- [ ] Gizlilik açıklaması yazıldı: kullanıcı verisi toplanmıyor; playstation.com ve api.steampowered.com adreslerine istek gidiyor. Fiyat ayarı açıksa bakılan oyunun adı PS Store aramasına da gidiyor.
+- [ ] Gizlilik açıklaması yazıldı: kullanıcı verisi toplanmıyor; playstation.com ve api.steampowered.com adreslerine istek gidiyor. Fiyat ayarı açıksa bakılan oyunun adı PS Store aramasına da gidiyor. "Hatalı mı?" bağlantısı ve menüdeki bildirim düğmeleri, basılınca dolu bir Google Form açıyor: oyun adı, gösterilen sonuç, ayarlar ve eklenti sürümü Google'a gidiyor.
+- [ ] `manifest.json` içindeki veri beyanı (`data_collection_permissions`, şu an `none`) Mozilla'nın güncel kurallarına göre yeniden değerlendirildi: hem Google Form bağlantısı hem fiyat ayarı için.
 
 ## Teknik
 

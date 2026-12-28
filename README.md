@@ -49,6 +49,8 @@ The extension has no server of its own and collects no analytics. Settings and c
 
 Firefox asks for access to the two PS Store addresses when you turn on prices. While the setting is off, no request is sent to them.
 
+The "Wrong?" link on game pages and the "Report a bug" / "Send a request" buttons in the menu open a Google Form. Only when you click one, the form opens pre-filled with the extension version and your settings, plus the game's name and the result shown if you came from a game page. Nothing is submitted until you press Submit, but Google receives the pre-filled values when the form opens.
+
 ## How it works
 
 - **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
@@ -76,6 +78,7 @@ node --test
 | --- | --- |
 | `steam-ps-plus/background.js` | Downloads and caches catalogs and prices |
 | `steam-ps-plus/content.js` | Box on game pages |
+| `steam-ps-plus/lib/feedback.js` | Address of the pre-filled feedback form |
 | `steam-ps-plus/badges.js` | Labels on store cards and list rows |
 | `steam-ps-plus/popup/` | Settings menu |
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |

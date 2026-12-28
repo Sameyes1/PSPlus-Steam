@@ -39,4 +39,7 @@ button:disabled, select:disabled { opacity: 0.6; cursor: default; }
 .sub select:disabled { opacity: 1; }
 
 p { margin: 10px 0 0; min-height: 1.5em; color: #8f98a0; }
+.feedback { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #2d4b66; }
+.feedback button { flex: 1; margin: 0; }
+.note { margin-top: 6px; min-height: 0; font-size: 11px; line-height: 1.4; }
 #version { margin-top: 4px; min-height: 0; font-size: 11px; text-align: right; }
