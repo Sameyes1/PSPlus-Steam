@@ -1,7 +1,20 @@
+<div align="center">
+
+<img src="steam-ps-plus/icons/icon.svg" width="96" height="96" alt="">
+
 # PlayStation Plus on Steam
 
-A Firefox and Chrome extension that shows, right on the Steam store, whether a game is in the PlayStation Plus **Extra** or **Deluxe/Premium** catalog of the country you choose.
+See right on the Steam store whether a game is in the PlayStation Plus<br>**Extra** or **Deluxe/Premium** catalog of your country.
 
+![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-0070d1) ![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-0070d1) [![MIT license](https://img.shields.io/badge/license-MIT-ffce21)](LICENSE)
+
+[Features](#features) · [Installation](#installation) · [Settings](#settings) · [Privacy](#permissions-and-privacy) · [Report a problem](https://github.com/Sameyes1/PSPlus-Steam/issues)
+
+<img src="docs/included.png" width="800" alt="The box on a game's Steam page shows that the game is included with PS Plus Extra and Premium, for PS4 and PS5.">
+
+</div>
+
+> [!NOTE]
 > This is an unofficial project. It is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment or Valve. PlayStation, PlayStation Plus and Steam are trademarks of their respective owners.
 
 ## Features
@@ -11,6 +24,14 @@ A Firefox and Chrome extension that shows, right on the Steam store, whether a g
 - **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one.
 - **67 countries:** catalogs and prices follow the country you pick.
 - **8 languages:** English, Turkish, German, French, Spanish, Japanese, Korean and Russian. The language is independent of the country, so you can check another country's prices without changing the interface.
+
+### Screenshots
+
+| While browsing | PS Store prices | Settings |
+| :---: | :---: | :---: |
+| [![Labels mark included games on store cards.](docs/browsing.png)](docs/browsing.png) | [![The box shows PS4, PS5 and PS Plus member prices.](docs/prices.png)](docs/prices.png) | [![The menu has country, language, tier and price settings.](docs/settings.png)](docs/settings.png) |
+
+The images use example data.
 
 ## Installation
 
@@ -98,6 +119,7 @@ node --test
 | `steam-ps-plus/popup/` | Settings menu |
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
 | `chrome/` | Chrome package builder and PNG icons |
+| `docs/` | Images used on this page |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
