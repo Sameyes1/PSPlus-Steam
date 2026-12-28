@@ -61,3 +61,14 @@ test("ülke listesi tutarlı", () => {
     assert.notEqual(name, code);
   }
 });
+
+test("PS4 ve PS5 için ayrı listelenen oyunun konsolları birleşir, başka seviyeninki karışmaz", () => {
+  const entry = (name, device, tier) => ({ id: 1, names: [name], devices: [device], tier });
+  const index = PSPlusMatch.createIndex([
+    entry("Hogwarts Legacy PS4 Version", "PS4", "extra"),
+    entry("Hogwarts Legacy PS5 Version", "PS5", "extra"),
+    entry("Hogwarts Legacy VR", "PSVR2", "top"),
+  ]);
+  const { item } = PSPlusMatch.find(index, "Hogwarts Legacy", 9, { same: {}, different: {} });
+  assert.deepEqual(item.devices, ["PS4", "PS5"]);
+});

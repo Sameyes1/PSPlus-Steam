@@ -7,6 +7,8 @@ const languageSelect = document.getElementById("language");
 const select = document.getElementById("country");
 const tiers = document.getElementById("tiers");
 const price = document.getElementById("price");
+const member = document.getElementById("member");
+const consoles = document.getElementById("consoles");
 const allow = document.getElementById("allow");
 const refresh = document.getElementById("refresh");
 const status = document.getElementById("status");
@@ -60,8 +62,13 @@ tiers.addEventListener("change", () => api.storage.local.set({ extraOnly: tiers.
 // İzin yalnızca ayar açılırken istenir; reddedilirse kutu işaretsiz kalır.
 price.addEventListener("change", async () => {
   if (price.checked) price.checked = await api.permissions.request(STORE_ORIGINS);
+  member.disabled = consoles.disabled = !price.checked;
   await api.storage.local.set({ showPrice: price.checked });
 });
+
+consoles.addEventListener("change", () => api.storage.local.set({ bothConsoles: consoles.value === "both" }));
+
+member.addEventListener("change", () => api.storage.local.set({ memberPrice: member.checked }));
 
 allow.addEventListener("click", async () => {
   allow.hidden = await api.permissions.request(ORIGIN);
@@ -84,6 +91,10 @@ refresh.addEventListener("click", async () => {
   tiers.value = extraOnly === true ? "extra" : "all";
   const { showPrice } = await api.storage.local.get("showPrice");
   price.checked = showPrice === true && (await api.permissions.contains(STORE_ORIGINS));
+  consoles.value = (await api.storage.local.get("bothConsoles")).bothConsoles === true ? "both" : "ps5";
+  member.checked = (await api.storage.local.get("memberPrice")).memberPrice === true;
+  member.disabled = consoles.disabled = !price.checked;
+  document.getElementById("version").textContent = `v${api.runtime.getManifest().version}`;
   showTierNames();
   allow.hidden = await api.permissions.contains(ORIGIN);
   showStatus();

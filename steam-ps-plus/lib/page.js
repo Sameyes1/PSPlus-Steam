@@ -37,11 +37,13 @@ globalThis.PSPlusPage = (() => {
   }
 
   function onSettingsChange(callback) {
-    api.storage.onChanged.addListener(({ country, extraOnly, showPrice, language }) => {
+    api.storage.onChanged.addListener(({ country, extraOnly, showPrice, memberPrice, bothConsoles, language }) => {
       const next = {};
       if (byCode[country?.newValue] && country.newValue !== country.oldValue) next.country = country.newValue;
       if (extraOnly && extraOnly.newValue !== extraOnly.oldValue) next.extraOnly = extraOnly.newValue === true;
       if (showPrice && showPrice.newValue !== showPrice.oldValue) next.showPrice = showPrice.newValue === true;
+      if (memberPrice && memberPrice.newValue !== memberPrice.oldValue) next.memberPrice = memberPrice.newValue === true;
+      if (bothConsoles && bothConsoles.newValue !== bothConsoles.oldValue) next.bothConsoles = bothConsoles.newValue === true;
       if (language && language.newValue !== language.oldValue) {
         next.language = PSPlusI18n.resolve(language.newValue, api.i18n.getUILanguage());
       }

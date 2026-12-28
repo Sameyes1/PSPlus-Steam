@@ -3,6 +3,9 @@ h1 { margin: 0 0 10px; font-size: 15px; color: #fff; }
 label { display: block; margin-bottom: 4px; }
 .check { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; cursor: pointer; }
 .check input { margin: 0; flex: none; }
+.sub { margin-left: 22px; }
+.sub:has(:disabled) { opacity: 0.5; cursor: default; }
+#version { margin-top: 4px; min-height: 0; font-size: 11px; text-align: right; }
 select { margin-bottom: 10px; }
 select, button { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #3d5a73; border-radius: 3px; background: #22384d; color: #fff; font: inherit; }
 button { margin-top: 6px; cursor: pointer; }

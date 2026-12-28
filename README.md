@@ -8,7 +8,7 @@ A Firefox extension that shows, right on the Steam store, whether a game is in t
 
 - **Game pages:** a box in the right column shows whether the game is included, in which tier, and for which console (PS4/PS5), with a link to its PS Store page.
 - **While browsing:** included games get a small "Plus Extra" or "Plus Deluxe" label ("Plus Premium" in some countries) on store cards and list rows.
-- **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default.
+- **PS Store price (optional):** shows the standard edition's price and any discount on game pages, including for games that are not in the PS Plus catalog. Off by default. You can also show separate PS4 and PS5 prices, and the lower price PS Plus members get, when there is one.
 - **67 countries:** catalogs and prices follow the country you pick.
 - **8 languages:** English, Turkish, German, French, Spanish, Japanese, Korean and Russian. The language is independent of the country, so you can check another country's prices without changing the interface.
 
@@ -25,7 +25,7 @@ Firefox removes temporary add-ons when it closes, so you need to load it again a
 
 ## Settings
 
-Click the extension's toolbar icon to change these:
+Click the extension's toolbar icon to change these. The menu also shows the installed version, which is useful when reporting a problem.
 
 | Setting | Default |
 | --- | --- |
@@ -33,6 +33,8 @@ Click the extension's toolbar icon to change these:
 | PS Plus and price country | The country Steam detects, or Türkiye if it is not supported |
 | Games to show (Extra and Deluxe/Premium, or Extra only) | Both tiers |
 | Show PS Store price on game pages | Off |
+| Prices for (PS5 only, or PS4 and PS5) | PS5 only; the PS4 price is used if there is no PS5 version |
+| Also show PS Plus member price | Off |
 
 ## Permissions and privacy
 
@@ -51,16 +53,16 @@ Firefox asks for access to the two PS Store addresses when you turn on prices. W
 
 - **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
 - **Matching:** Steam and PlayStation share no common game ID, so games are matched by name. There is no "close enough" matching, because a wrong "included" is worse than a missing one. Exceptions are listed by hand in [`overrides.js`](steam-ps-plus/lib/overrides.js).
-- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. Prices are cached for one hour.
+- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Plus member prices come from the same pages. Prices are cached for one hour.
 
 ## Known limitations
 
 - PS Plus Essential monthly games are not covered, and time-limited game trials do not count as included.
 - Brazil, Russia and Serbia are missing because PlayStation publishes no list for them. The Philippines and Vietnam are missing because PS Plus is not sold there.
 - Only the standard edition's price is shown. If a game is sold only as another edition or under a different name, its price may be missing.
-- Discounts available only to PS Plus members are not shown.
+- Discounts tied to other subscriptions, such as EA Play, are not shown.
 
-If a game is matched incorrectly or not found, please open an issue with its Steam link and your selected country.
+If a game is matched incorrectly or not found, please open an issue with its Steam link, your selected country and the extension version.
 
 ## Development
 

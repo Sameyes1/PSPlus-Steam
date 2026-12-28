@@ -27,8 +27,7 @@
 }
 #psplus-box .psplus-body { padding: 8px 12px; }
 #psplus-box .psplus-label { font-size: 12px; }
-#psplus-box .psplus-tier { color: #ffce21; font-size: 14px; }
-#psplus-box .psplus-devices { display: flex; gap: 5px; margin: 5px 0 3px; }
+#psplus-box .psplus-tier { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #ffce21; font-size: 14px; }
 #psplus-box .psplus-device {
   padding: 0 6px;
   border-radius: 3px;
@@ -45,6 +44,15 @@
   background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Crect x=%222%22 y=%226%22 width=%2216%22 height=%2213%22 rx=%223%22 fill=%22%230070d1%22/%3E%3Cpath d=%22M6.5 10V5.5a3.5 3.5 0 0 1 7 0V10%22 fill=%22none%22 stroke=%22%23ffce21%22 stroke-width=%221.8%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
 }
 #psplus-box .psplus-store { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
+#psplus-box .psplus-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+#psplus-box .psplus-member { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; }
+#psplus-box .psplus-member-label { display: inline-flex; align-items: center; gap: 5px; color: #ffce21; font-size: 13px; }
+#psplus-box .psplus-member-label::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 14 14%22%3E%3Cpath d=%22M5.5 1.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z%22 fill=%22%23ffce21%22 stroke=%22%23ffce21%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
 #psplus-box .psplus-price { color: #fff; font-size: 13px; }
 #psplus-box .psplus-old-price { color: #738895; font-size: 12px; }
 #psplus-box .psplus-percent { padding: 0 5px; border-radius: 2px; background: #4c6b22; color: #beee11; font-weight: bold; line-height: 19px; }

@@ -17,9 +17,18 @@
       <option value="extra" data-i18n="tierExtra"></option>
     </select>
     <label class="check"><input id="price" type="checkbox" /> <span data-i18n="priceLabel"></span></label>
+    <div class="sub">
+      <label for="consoles" data-i18n="consolesLabel"></label>
+      <select id="consoles">
+        <option value="ps5" data-i18n="consolesPs5"></option>
+        <option value="both" data-i18n="consolesBoth"></option>
+      </select>
+    </div>
+    <label class="check sub"><input id="member" type="checkbox" /> <span data-i18n="memberLabel"></span></label>
     <button id="allow" type="button" hidden data-i18n="allow"></button>
     <button id="refresh" type="button" data-i18n="refresh"></button>
     <p id="status" role="status"></p>
+    <p id="version"></p>
     <script src="../lib/countries.js"></script>
     <script src="../lib/i18n.js"></script>
     <script src="popup.js"></script>

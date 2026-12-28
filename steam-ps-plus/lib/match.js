@@ -44,7 +44,12 @@ globalThis.PSPlusMatch = (() => {
       if (map.has(key)) map.get(key).push(item);
       else map.set(key, [item]);
     };
-    for (const item of items) {
+    // PS4 ve PS5 sürümleri aynı numarayla ayrı ayrı listelenebilir; konsolları birleştirilir.
+    const devices = new Map();
+    const keyOf = ({ id, tier }) => `${id}:${tier}`;
+    for (const item of items) devices.set(keyOf(item), [...(devices.get(keyOf(item)) ?? []), ...(item.devices ?? [])]);
+    for (const listed of items) {
+      const item = { ...listed, devices: [...new Set(devices.get(keyOf(listed)))] };
       if (!index.byId.has(item.id)) index.byId.set(item.id, item);
       for (const name of item.names) {
         add(index.exact, normalize(name), item);

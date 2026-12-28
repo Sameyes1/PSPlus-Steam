@@ -75,17 +75,41 @@
       body.append(el("div", "psplus-label", text));
       return;
     }
+    const { offers, labelConsoles } = price;
     let row = body.querySelector(".psplus-store");
-    if (!row) body.append((row = storeRow(price.url)));
-    if (price.free) {
-      row.append(el("span", "psplus-price", t("free")));
-      return;
+    if (!row) body.append((row = storeRow(offers[0].url)));
+    for (const offer of offers) {
+      // Tek fiyat "Store" bağlantısının yanında, PS4 ve PS5 fiyatları ayrıysa altında birer satırdır.
+      const line = offers.length === 1 ? row : el("div", "psplus-offer");
+      if (line !== row) body.append(line);
+      if (labelConsoles) line.append(...offer.consoles.map(deviceChip));
+      line.append(...amount(offer));
+      if (offer.member) line.after(memberRow(offer.member));
     }
-    if (price.final !== price.base) {
-      if (price.percent) row.append(el("span", "psplus-percent", price.percent));
-      row.append(el("s", "psplus-old-price", price.base));
+  }
+
+  function deviceChip(device) {
+    const chip = el("span", "psplus-device", device);
+    chip.dataset.device = device;
+    return chip;
+  }
+
+  function amount({ free, base, final, percent }) {
+    if (free) return [el("span", "psplus-price", t("free"))];
+    const parts = [];
+    if (final !== base) {
+      if (percent) parts.push(el("span", "psplus-percent", percent));
+      parts.push(el("s", "psplus-old-price", base));
     }
-    row.append(el("span", "psplus-price", price.final));
+    return [...parts, el("span", "psplus-price", final)];
+  }
+
+  function memberRow({ final, percent }) {
+    const row = el("div", "psplus-member");
+    row.append(el("span", "psplus-member-label", "PS Plus"));
+    if (percent) row.append(el("span", "psplus-percent", percent));
+    row.append(el("span", "psplus-price", final));
+    return row;
   }
 
   function showResult({ match, stale, fetchedAt }) {
@@ -94,14 +118,10 @@
     const included = match && (!extraOnly || match.item.tier === "extra");
     if (included) {
       const { item } = match;
-      content.push(el("div", "psplus-tier", t(item.tier === "extra" ? "tierBoth" : "tierTop", { top: topTier })));
-      const devices = el("div", "psplus-devices");
-      for (const device of [...item.devices].sort()) {
-        const chip = el("span", "psplus-device", device);
-        chip.dataset.device = device;
-        devices.append(chip);
-      }
-      if (item.devices.length) content.push(devices);
+      const tier = el("div", "psplus-tier");
+      tier.append(el("span", "", t(item.tier === "extra" ? "tierBoth" : "tierTop", { top: topTier })));
+      tier.append(...[...item.devices].sort().map(deviceChip));
+      content.push(tier);
       content.push(storeRow(`https://store.playstation.com/${locale}/concept/${item.id}`));
     } else if (extraOnly) {
       content.push(el("div", "psplus-label", t(match ? "onlyInTop" : "notFoundExtra", { top: topTier })));
