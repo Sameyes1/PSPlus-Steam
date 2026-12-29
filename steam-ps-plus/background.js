@@ -172,6 +172,15 @@ async function searchPrice(country, locale, name, { withMember, bothConsoles }) 
 const slugOf = (name) =>
   name.normalize("NFKD").replace(/[\u0300-\u036f™®©'’]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// Sayfa adresinde "Hades II" "hades-2" olabilir; önce adın kendisi, sonra diğer rakam yazımı denenir.
+const ROMAN = { ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9" };
+const ARABIC = Object.fromEntries(Object.entries(ROMAN).map(([roman, digit]) => [digit, roman]));
+function slugsOf(name) {
+  const slug = slugOf(name);
+  const swap = (table) => slug.split("-").map((word) => table[word] ?? word).join("-");
+  return [...new Set([slug, swap(ROMAN), swap(ARABIC)])];
+}
+
 // PS Store araması yanıt vermeyebilir (Steam istemcisinin içindeki tarayıcıdan gelen aramayı 403 ile reddediyor).
 // O zaman oyun numarası eklentiyle gelen listeden, yoksa playstation.com'daki tanıtım sayfasından alınır;
 // ikisi de olmazsa arama sayfasının adresi döner.
@@ -183,15 +192,17 @@ async function priceWithoutSearch(locale, name, appId) {
   } catch (error) {
     console.warn("PS Store oyun sayfası okunamadı:", error);
   }
-  try {
-    const page = await storeFetch(`https://www.playstation.com/${locale}/games/${slugOf(name)}/`);
-    const conceptId = (await page.text()).match(/<meta name="conceptId" content="(\d+)"/)?.[1];
-    // Bu mağazalarda oyunun adı yerel dilde olabildiği için ad karşılaştırılmaz.
-    const expectedName = /^(ja|ko|zh)-/.test(locale) && !page.redirected ? undefined : name;
-    const price = conceptId && (await conceptPrice(locale, conceptId, expectedName));
-    if (price?.offers || price?.url) return price;
-  } catch (error) {
-    console.warn("PlayStation oyun sayfası okunamadı:", error);
+  for (const slug of slugsOf(name)) {
+    try {
+      const page = await storeFetch(`https://www.playstation.com/${locale}/games/${slug}/`);
+      const conceptId = (await page.text()).match(/<meta name="conceptId" content="(\d+)"/)?.[1];
+      // Bu mağazalarda oyunun adı yerel dilde olabildiği için ad karşılaştırılmaz.
+      const expectedName = /^(ja|ko|zh)-/.test(locale) && !page.redirected ? undefined : name;
+      const price = conceptId && (await conceptPrice(locale, conceptId, expectedName));
+      if (price?.offers || price?.url) return price;
+    } catch (error) {
+      console.warn("PlayStation oyun sayfası okunamadı:", error);
+    }
   }
   return { error: "network", url: `https://store.playstation.com/${locale}/search/${encodeURIComponent(name)}` };
 }

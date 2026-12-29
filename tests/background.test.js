@@ -152,7 +152,7 @@ test("arama reddedilirse fiyat playstation.com oyun sayfasından bulunur, yoksa 
   };
   globalThis.fetch = async (url) => {
     if (url.includes("web.np")) return { ok: false, status: 403 };
-    if (url.endsWith("/en-tr/games/robocop-rogue-city/") || url.endsWith("/games/robocop/")) return text('<meta name="conceptId" content="9" />');
+    if (url.endsWith("/en-tr/games/robocop-rogue-city/") || url.endsWith("/games/robocop/") || url.endsWith("/games/hades-2/")) return text('<meta name="conceptId" content="9" />');
     if (url.endsWith("/concept/9")) return text(`<script type="application/json">${JSON.stringify({ cache: concept })}</script>`);
     if (url.includes("/games/")) return { ok: false, status: 404 };
     return plain(url);
@@ -163,6 +163,9 @@ test("arama reddedilirse fiyat playstation.com oyun sayfasından bulunur, yoksa 
   assert.equal(found.offers[0].url, "https://store.playstation.com/en-tr/concept/9");
   // Sayfa başka bir oyuna aitse fiyatı gösterilmez.
   assert.deepEqual(await ask("RoboCop", 92), { error: "network", url: "https://store.playstation.com/en-tr/search/RoboCop" });
+  // Adresteki rakam addakinden farklı yazılmış olabilir (hades-2 / Hades II).
+  concept["Concept:9"].name = concept["Product:P"].name = "Hades II";
+  assert.equal((await ask("Hades II", 95)).offers[0].final, "10 TL");
   // Tanıtım sayfası olmayan oyunun numarası eklentiyle gelen listeden bulunur.
   PSPlusConcepts[94] = 9;
   assert.equal((await ask("Listed Game", 94)).offers[0].final, "10 TL");
