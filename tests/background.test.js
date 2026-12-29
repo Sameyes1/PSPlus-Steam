@@ -167,9 +167,9 @@ test("arama reddedilirse fiyat playstation.com oyun sayfasından bulunur, yoksa 
   concept["Concept:9"].name = concept["Product:P"].name = "Hades II";
   assert.equal((await ask("Hades II", 95)).offers[0].final, "10 TL");
   // Tanıtım sayfası olmayan oyunun numarası eklentiyle gelen listeden bulunur.
-  PSPlusConcepts[94] = 9;
+  PSPlusConcepts.all().set(94, 9);
   assert.equal((await ask("Listed Game", 94)).offers[0].final, "10 TL");
-  assert.equal(PSPlusConcepts[274520], 232700); // Darkwood
+  assert.equal(PSPlusConcepts.get(274520), 232700); // Darkwood
   assert.deepEqual(await ask("Darkwood", 93), { error: "network", url: "https://store.playstation.com/en-tr/search/Darkwood" });
   globalThis.fetch = plain;
 });

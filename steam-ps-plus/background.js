@@ -190,7 +190,7 @@ async function priceWithoutSearch(locale, name, appId) {
   try {
     const shared = PSPlusOverrides.insideConcept[appId];
     if (shared) return await conceptPrice(locale, shared, undefined, name);
-    const known = PSPlusOverrides.concepts[appId] ?? PSPlusConcepts[appId];
+    const known = PSPlusOverrides.concepts[appId] ?? PSPlusConcepts.get(appId);
     const price = known && (await conceptPrice(locale, known));
     if (price?.offers || price?.url) return price;
   } catch (error) {

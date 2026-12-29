@@ -167,13 +167,17 @@
     show(included ? "included" : "missing", included ? t("included") : missing, ...content);
   }
 
+  const ask = async (type) => api.runtime.sendMessage({ type, country, name, appId });
+
   let latest = 0;
   async function update() {
     const request = ++latest;
     show("loading", "PS Plus", el("div", "psplus-label", t("checking")));
+    // Fiyat, PS Plus sonucu beklenmeden istenir; kutuya yine ondan sonra yazılır.
+    const pricing = showPrice && ask("price").catch(() => ({ error: "network" }));
     let result;
     try {
-      result = await api.runtime.sendMessage({ type: "lookup", country, name, appId });
+      result = await ask("lookup");
     } catch {
       result = { error: "network" };
     }
@@ -181,12 +185,12 @@
     if (request !== latest) return;
     if (!result || result.error) showError(result?.error);
     else showResult(result);
-    const technicalAllowed = await api.runtime.sendMessage({ type: "technicalAllowed" }).catch(() => false);
+    const technicalAllowed = await ask("technicalAllowed").catch(() => false);
     if (request !== latest) return;
     updateReport(technicalAllowed, result);
 
-    if (!showPrice) return;
-    const price = await api.runtime.sendMessage({ type: "price", country, name, appId }).catch(() => ({ error: "network" }));
+    if (!pricing) return;
+    const price = await pricing;
     if (request !== latest) return;
     renderPrice(price);
     updateReport(technicalAllowed, result, price);

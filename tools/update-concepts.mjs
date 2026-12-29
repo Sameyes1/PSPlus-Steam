@@ -3,6 +3,7 @@
 // Hiç numarası olmayan, Steam'de çok incelenmiş PS4/PS5 oyunları PS Store'da adıyla aranır.
 // Önceki listede bulunanlar yeniden sorulmaz.
 import fs from "node:fs";
+import { conceptsFile } from "./concepts-file.mjs";
 import "../steam-ps-plus/lib/match.js";
 import "../steam-ps-plus/lib/prices.js";
 import "../steam-ps-plus/lib/overrides.js";
@@ -14,7 +15,7 @@ const PARALLEL = 4;
 const SEARCH_PARALLEL = 3;
 const MIN_REVIEWS = 1000;
 const SEARCH_HASH = fs.readFileSync(new URL("../steam-ps-plus/background.js", import.meta.url), "utf8").match(/SEARCH_HASH = "(\w+)"/)[1];
-const known = globalThis.PSPlusConcepts;
+const known = PSPlusConcepts.all();
 
 async function wikidata(query) {
   const response = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`, {
@@ -150,7 +151,7 @@ const fromConcepts = concepts.size;
 const queue = [];
 for (const steam of products.keys()) {
   if (concepts.has(steam)) continue;
-  if (known[steam]) concepts.set(steam, String(known[steam]));
+  if (known.get(Number(steam))) concepts.set(steam, String(known.get(Number(steam))));
   else queue.push(steam);
 }
 const names = await steamGames(queue);
@@ -185,7 +186,7 @@ const { concepts: manual, insideConcept, same } = PSPlusOverrides;
 const unlisted = [];
 for (const steam of await gamesWithoutId()) {
   if (concepts.has(steam) || manual[steam] || insideConcept[steam] || same[steam]) continue;
-  if (known[steam]) concepts.set(steam, String(known[steam]));
+  if (known.get(Number(steam))) concepts.set(steam, String(known.get(Number(steam))));
   else unlisted.push(steam);
 }
 const games = await steamGames(unlisted);
@@ -218,18 +219,8 @@ async function searchWork() {
 }
 await Promise.all(Array.from({ length: SEARCH_PARALLEL }, searchWork));
 
-const pairs = [...concepts].sort(([a], [b]) => a - b);
-const lines = [];
-for (let i = 0; i < pairs.length; i += 10) lines.push(`  ${pairs.slice(i, i + 10).map((pair) => pair.join(": ")).join(", ")},`);
-fs.writeFileSync(
-  OUTPUT,
-  `// Steam oyun numarası -> PS Store oyun numarası. Kaynak: Wikidata (CC0) ve PS Store.
-// Elle düzenlenmez; tools/update-concepts.mjs üretir.
-globalThis.PSPlusConcepts = {
-${lines.join("\n")}
-};
-`
-);
+const pairs = [...concepts];
+fs.writeFileSync(OUTPUT, conceptsFile(pairs));
 console.log(`${pairs.length} oyun yazıldı: ${fromConcepts} doğrudan, ${fromProducts} ürün numarasından (${total} yeni sorgu), ${pairs.length - fromConcepts - fromProducts} aramadan (${searched.toplam} yeni sorgu)`);
 console.log(`Alınmayan: ${skipped.sayfaYok} sayfası yok, ${skipped.adFarkli.length} adı farklı, ${skipped.hata} hata; aramada ${searched.yok.length} bulunamadı, ${searched.ortakSayfa.length} ortak sayfada, ${searched.hata} hata${refused ? "; PS Store reddetti, yarıda kesildi" : ""}`);
 if (process.argv.includes("--ayrinti")) console.log(["ADI FARKLI", ...skipped.adFarkli, "ORTAK SAYFA", ...searched.ortakSayfa, "BULUNAMAYAN", ...searched.yok].join("\n"));
