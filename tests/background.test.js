@@ -28,7 +28,7 @@ globalThis.fetch = async (url) => {
   return { ok: true, json: async () => (emptyList ? [] : [{ games: [game] }]) };
 };
 console.error = () => {};
-for (const file of ["lib/countries", "lib/overrides", "lib/match", "lib/prices", "background"]) require(`../steam-ps-plus/${file}.js`);
+for (const file of ["lib/countries", "lib/overrides", "lib/concepts", "lib/match", "lib/prices", "background"]) require(`../steam-ps-plus/${file}.js`);
 
 const send = (message) => new Promise((resolve) => listener(message, null, resolve));
 const lookup = (name, country = "TR") => send({ type: "lookup", country, name, appId: 1 });
@@ -72,7 +72,7 @@ test("fiyat ayarı kapalıyken ya da izin yokken PS Store'a istek gitmez", async
   assert.deepEqual(await ask(), { disabled: true });
   assert.equal(urls.filter((u) => /store\.playstation|web\.np/.test(u)).length, 0);
   allowed = true;
-  assert.deepEqual(await ask(), { error: "network" });
+  assert.deepEqual(await ask(), { error: "network", url: "https://store.playstation.com/en-tr/search/Chained%20Beasts" });
   assert.equal(urls.filter((u) => u.includes("web.np")).length, 1);
 });
 
@@ -103,5 +103,70 @@ test("fiyatı olmayan oyunun PS Store sayfa adresi yine de döner", async () => 
   assert.deepEqual(await ask("Alien", 72), { none: true });
   redirect = "https://store.playstation.com/en-tr/error?widgetStatusCode=204";
   assert.deepEqual(await ask("Alien: Isolation 2", 73), { none: true });
+  globalThis.fetch = plain;
+});
+
+test("PS Store'daki geçici hata yinelenir, 'fiyat yok' sonucu kısa süre saklanır", async () => {
+  online = allowed = true;
+  store.showPrice = true;
+  const plain = globalThis.fetch;
+  const product = {
+    __typename: "Product", id: "P1", name: "RoboCop: Rogue City", storeDisplayClassification: "FULL_GAME", platforms: ["PS5"],
+    price: { basePrice: "10 TL", discountedPrice: "10 TL", serviceBranding: ["NONE"], isFree: false },
+  };
+  let answers;
+  let calls = 0;
+  globalThis.fetch = async (url) => {
+    if (!url.includes("web.np")) return plain(url);
+    calls++;
+    const answer = answers.shift();
+    if (typeof answer === "number") return { ok: false, status: answer };
+    return { ok: true, status: 200, json: async () => ({ data: { universalSearch: { results: answer } } }) };
+  };
+  const ask = (appId) => send({ type: "price", country: "TR", name: product.name, appId });
+
+  answers = [503, [product]];
+  assert.equal((await ask(81)).offers[0].final, "10 TL");
+  answers = [403, [product]];
+  assert.equal((await ask(82)).error, "network"); // kalıcı hata yinelenmez
+  assert.equal(calls, 3);
+
+  answers = [[], [product]];
+  assert.deepEqual(await ask(83), { none: true });
+  assert.deepEqual(await ask(83), { none: true });
+  assert.equal(calls, 4);
+  for (const key of Object.keys(session)) if (key.includes(":83:")) session[key].fetchedAt -= 6 * 60 * 1000;
+  assert.equal((await ask(83)).offers[0].final, "10 TL");
+  globalThis.fetch = plain;
+});
+
+test("arama reddedilirse fiyat playstation.com oyun sayfasından bulunur, yoksa arama linki döner", async () => {
+  online = allowed = true;
+  store.showPrice = true;
+  const plain = globalThis.fetch;
+  const text = (body) => ({ ok: true, status: 200, url: "", redirected: false, text: async () => body });
+  const concept = {
+    "Concept:9": { name: "RoboCop: Rogue City", defaultProduct: { __ref: "Product:P" } },
+    "Product:P": { name: "RoboCop: Rogue City", platforms: ["PS5"], webctas: [{ __ref: "c" }] },
+    c: { type: "ADD_TO_CART", price: { basePrice: "10 TL", discountedPrice: "10 TL", applicability: "APPLICABLE", serviceBranding: ["NONE"] } },
+  };
+  globalThis.fetch = async (url) => {
+    if (url.includes("web.np")) return { ok: false, status: 403 };
+    if (url.endsWith("/en-tr/games/robocop-rogue-city/") || url.endsWith("/games/robocop/")) return text('<meta name="conceptId" content="9" />');
+    if (url.endsWith("/concept/9")) return text(`<script type="application/json">${JSON.stringify({ cache: concept })}</script>`);
+    if (url.includes("/games/")) return { ok: false, status: 404 };
+    return plain(url);
+  };
+  const ask = (name, appId) => send({ type: "price", country: "TR", name, appId });
+  const found = await ask("RoboCop: Rogue City", 91);
+  assert.equal(found.offers[0].final, "10 TL");
+  assert.equal(found.offers[0].url, "https://store.playstation.com/en-tr/concept/9");
+  // Sayfa başka bir oyuna aitse fiyatı gösterilmez.
+  assert.deepEqual(await ask("RoboCop", 92), { error: "network", url: "https://store.playstation.com/en-tr/search/RoboCop" });
+  // Tanıtım sayfası olmayan oyunun numarası eklentiyle gelen listeden bulunur.
+  PSPlusConcepts[94] = 9;
+  assert.equal((await ask("Listed Game", 94)).offers[0].final, "10 TL");
+  assert.equal(PSPlusConcepts[274520], 232700); // Darkwood
+  assert.deepEqual(await ask("Darkwood", 93), { error: "network", url: "https://store.playstation.com/en-tr/search/Darkwood" });
   globalThis.fetch = plain;
 });

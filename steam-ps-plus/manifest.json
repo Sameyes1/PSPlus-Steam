@@ -22,6 +22,7 @@
     "scripts": [
       "lib/countries.js",
       "lib/overrides.js",
+      "lib/concepts.js",
       "lib/match.js",
       "lib/prices.js",
       "lib/feedback.js",

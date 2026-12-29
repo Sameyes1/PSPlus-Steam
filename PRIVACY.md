@@ -1,6 +1,6 @@
 # Privacy policy for PlayStation Plus on Steam
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 The developer runs no server for this extension and collects no analytics. Settings and downloaded lists are stored in your browser and are deleted when you remove the extension.
 
@@ -8,7 +8,7 @@ To work, the extension contacts these services. Like any website, they see your 
 
 - api.steampowered.com (Valve): the Steam numbers of games shown on the store pages you open, to get their English names.
 - store.steampowered.com (Valve): the number of the game you are viewing, if Steam is not in English or Turkish. This is a request to the site you are already on, so your Steam cookies are included.
-- www.playstation.com (Sony): the country you selected, to download its PS Plus list. No game names are sent.
+- www.playstation.com (Sony): the country you selected, to download its PS Plus list. No game names are sent for this. If you turn on prices and PS Store search does not respond, the page of the game you are viewing may also be opened there in the background.
 - store.playstation.com and web.np.playstation.com (Sony): only if you turn on prices. The game's PlayStation Store page is opened in the background, or the game's name is sent to PS Store search, together with the selected country.
 
 ## Feedback form

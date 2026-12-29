@@ -4,6 +4,9 @@ const ORIGIN = { origins: ["https://www.playstation.com/*"] };
 const STORE_ORIGINS = { origins: ["https://store.playstation.com/*", "https://web.np.playstation.com/*"] };
 const CACHE_MS = 12 * 60 * 60 * 1000;
 const PRICE_CACHE_MS = 60 * 60 * 1000;
+// "Fiyat yok" sonucu yanlış ya da geçici olabilir; daha çabuk yeniden sorulur.
+const NO_PRICE_CACHE_MS = 5 * 60 * 1000;
+const RETRY_DELAY_MS = 1000;
 // PS Store'un kendi arama kutusunun kullandığı kayıtlı sorgu. Sony değiştirirse yenilenmeli.
 const SEARCH_HASH = "4df6284f982e57bec70f23c77e2c219dc792eb19af7fb3d3a81767aa3f1958aa";
 // Ubisoft+ Classics oyunları zaten plus-games-list içinde. "Oyun denemeleri" (plus-trials-list)
@@ -82,10 +85,21 @@ async function handle(message) {
   }
 }
 
-async function storeFetch(url, options = {}) {
-  const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(20000), ...options });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response;
+// Geçici aksamalarda (bağlantı kopması, 429, 5xx) istek bir kez yinelenir.
+async function storeFetch(url, options = {}, retry = true) {
+  let response;
+  let failure;
+  try {
+    response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(retry ? 10000 : 20000), ...options });
+  } catch (error) {
+    failure = error;
+  }
+  if (response?.ok) return response;
+  if (retry && (failure || response.status === 429 || response.status >= 500)) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return storeFetch(url, options, false);
+  }
+  throw failure ?? new Error(`HTTP ${response.status}`);
 }
 
 // Fiyat sonuçları { offers: [{ consoles, url, base, final, ... }] } biçimindedir; PS5 sürümü başta gelir.
@@ -154,6 +168,34 @@ async function searchPrice(country, locale, name, { withMember, bothConsoles }) 
   return { offers: await Promise.all(wanted.map((product) => productOffer(locale, product, withMember))) };
 }
 
+// "RoboCop: Rogue City" -> "robocop-rogue-city"; playstation.com oyun sayfalarının adres biçimi.
+const slugOf = (name) =>
+  name.normalize("NFKD").replace(/[\u0300-\u036f™®©'’]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// PS Store araması yanıt vermeyebilir (Steam istemcisinin içindeki tarayıcıdan gelen aramayı 403 ile reddediyor).
+// O zaman oyun numarası eklentiyle gelen listeden, yoksa playstation.com'daki tanıtım sayfasından alınır;
+// ikisi de olmazsa arama sayfasının adresi döner.
+async function priceWithoutSearch(locale, name, appId) {
+  try {
+    const known = PSPlusConcepts[appId];
+    const price = known && (await conceptPrice(locale, known));
+    if (price?.offers || price?.url) return price;
+  } catch (error) {
+    console.warn("PS Store oyun sayfası okunamadı:", error);
+  }
+  try {
+    const page = await storeFetch(`https://www.playstation.com/${locale}/games/${slugOf(name)}/`);
+    const conceptId = (await page.text()).match(/<meta name="conceptId" content="(\d+)"/)?.[1];
+    // Bu mağazalarda oyunun adı yerel dilde olabildiği için ad karşılaştırılmaz.
+    const expectedName = /^(ja|ko|zh)-/.test(locale) && !page.redirected ? undefined : name;
+    const price = conceptId && (await conceptPrice(locale, conceptId, expectedName));
+    if (price?.offers || price?.url) return price;
+  } catch (error) {
+    console.warn("PlayStation oyun sayfası okunamadı:", error);
+  }
+  return { error: "network", url: `https://store.playstation.com/${locale}/search/${encodeURIComponent(name)}` };
+}
+
 async function getPrice({ country, name, appId }) {
   // Ayar kapalıyken ya da izin yokken PS Store'a hiç istek gitmez.
   const setting = async (name) => (await api.storage.local.get(name))[name];
@@ -164,7 +206,7 @@ async function getPrice({ country, name, appId }) {
 
   const key = `price:${country}:${appId}:${withMember ? "member" : "public"}:${bothConsoles ? "both" : "ps5"}`;
   const cached = (await api.storage.session.get(key))[key];
-  if (cached && Date.now() - cached.fetchedAt < PRICE_CACHE_MS) return cached.price;
+  if (cached && Date.now() - cached.fetchedAt < (cached.price.none ? NO_PRICE_CACHE_MS : PRICE_CACHE_MS)) return cached.price;
 
   const { locale } = PSPlusCountries.byCode[country];
   let conceptId = PSPlusOverrides.same[appId]?.[0];
@@ -174,9 +216,14 @@ async function getPrice({ country, name, appId }) {
   } catch {
     // Katalog alınamasa da fiyat aranabilir.
   }
+  const searchName = PSPlusOverrides.searchAs[appId] ?? name;
   const price = conceptId
     ? await conceptPrice(locale, conceptId)
-    : await searchPrice(country, locale, PSPlusOverrides.searchAs[appId] ?? name, { withMember, bothConsoles });
+    : await searchPrice(country, locale, searchName, { withMember, bothConsoles }).catch((error) => {
+        console.warn("PS Store araması başarısız:", error);
+        return priceWithoutSearch(locale, searchName, appId);
+      });
+  if (price.error) return price;
   if (price.offers) {
     if (!bothConsoles) price.offers.length = 1;
     // Etiket, iki konsol da istenince ya da oyunun PS5 sürümü olmayınca gösterilir.

@@ -95,6 +95,7 @@ The extension has no server of its own and collects no analytics. Settings and c
 | Address | Why | When |
 | --- | --- | --- |
 | `www.playstation.com` | PS Plus catalog of the selected country | When the cached list is missing or older than 12 hours, or when you refresh it |
+| `www.playstation.com` | PlayStation page of the current game, to find its price | Only if you turn on prices, PS Store search does not respond, and the game is not in the bundled list |
 | `api.steampowered.com` | English names of the games shown on store cards | While browsing the Steam store |
 | `store.steampowered.com` | English name of the current game | On game pages, if Steam is not in English or Turkish |
 | `store.playstation.com`, `web.np.playstation.com` | Price of the current game; its name may be sent to PS Store search | Only if you turn on prices |
@@ -109,7 +110,7 @@ The full text is in the [privacy policy](PRIVACY.md).
 
 - **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
 - **Matching:** Steam and PlayStation share no common game ID, so games are matched by name. There is no "close enough" matching, because a wrong "included" is worse than a missing one. Exceptions are listed by hand in [`overrides.js`](steam-ps-plus/lib/overrides.js).
-- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Plus member prices come from the same pages. Prices are cached for one hour.
+- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Store search currently rejects requests from the browser inside the Steam client; there, the game is found through a bundled list from [Wikidata](https://www.wikidata.org/) (CC0) or its page on playstation.com. If neither has the game, the box links to the PS Store search page instead of showing a price. PS Plus member prices come from the same pages. Prices are cached for one hour; a "no price" result for five minutes.
 
 ## 🚧 Known limitations
 
@@ -142,6 +143,7 @@ node --test
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
 | `chrome/` | Chrome package builder and PNG icons |
 | `docs/` | Images used on this page |
+| `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
