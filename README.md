@@ -110,7 +110,7 @@ The full text is in the [privacy policy](PRIVACY.md).
 
 - **Catalog:** the list comes from the same address PlayStation's own "all PS Plus games" page uses. It is not a documented API, so the extension may need an update if PlayStation changes it.
 - **Matching:** Steam and PlayStation share no common game ID, so games are matched by name. There is no "close enough" matching, because a wrong "included" is worse than a missing one. Exceptions are listed by hand in [`overrides.js`](steam-ps-plus/lib/overrides.js).
-- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Store search currently rejects requests from the browser inside the Steam client; there, the game is found through a bundled list from [Wikidata](https://www.wikidata.org/) (CC0) or its page on playstation.com. If neither has the game, the box links to the PS Store search page instead of showing a price. PS Plus member prices come from the same pages. Prices are cached for one hour; a "no price" result for five minutes.
+- **Prices:** games in the catalog are read from their PS Store page; others are found through PS Store search. PS Store search currently rejects requests from the browser inside the Steam client; there, the game is found through a bundled list, built from [Wikidata](https://www.wikidata.org/) (CC0) and PS Store, or its page on playstation.com. If neither has the game, the box links to the PS Store search page instead of showing a price. PS Plus member prices come from the same pages. Prices are cached for one hour; a "no price" result for five minutes.
 
 ## 🚧 Known limitations
 
@@ -143,7 +143,7 @@ node --test
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
 | `chrome/` | Chrome package builder and PNG icons |
 | `docs/` | Images used on this page |
-| `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata; missing IDs are read from PS Store product pages |
+| `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata; missing IDs are looked up on PS Store |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
