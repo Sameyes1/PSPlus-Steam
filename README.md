@@ -143,7 +143,7 @@ node --test
 | `steam-ps-plus/lib/` | Countries, name matching, price selection and translations |
 | `chrome/` | Chrome package builder and PNG icons |
 | `docs/` | Images used on this page |
-| `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata |
+| `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata; missing IDs are read from PS Store product pages |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.
