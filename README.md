@@ -90,7 +90,7 @@ Click the extension's toolbar icon to change these. The menu also shows the inst
 
 ## 🔒 Permissions and privacy
 
-The extension has no server of its own and collects no analytics. Settings and cached lists stay in your browser. It contacts only these services:
+The extension has no server of its own and collects no analytics. Settings, cached lists and recently viewed prices stay in your browser. It contacts only these services:
 
 | Address | Why | When |
 | --- | --- | --- |
@@ -144,6 +144,7 @@ node --test
 | `chrome/` | Chrome package builder and PNG icons |
 | `docs/` | Images used on this page |
 | `tools/update-concepts.mjs` | Updates the bundled list of PS Store game IDs from Wikidata; missing IDs are looked up on PS Store |
+| `tools/concepts-file.mjs` | Writes that list in its compact format |
 | `tests/` | Tests |
 
 To add a language, add a block to [`i18n.js`](steam-ps-plus/lib/i18n.js) and a matching `_locales/<code>/messages.json`; the tests check that no text is missing. Corrections to existing translations are welcome.

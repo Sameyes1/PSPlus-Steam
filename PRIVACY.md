@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-The developer runs no server for this extension and collects no analytics. Settings and downloaded lists are stored in your browser and are deleted when you remove the extension.
+The developer runs no server for this extension and collects no analytics. Settings and downloaded lists are stored in your browser and are deleted when you remove the extension. If you turn on prices, the prices of games you recently viewed are also kept in the browser's temporary storage, which is cleared when you close the browser.
 
 To work, the extension contacts these services. Like any website, they see your IP address and browser details. The extension sends them no cookies, except where noted.
 
