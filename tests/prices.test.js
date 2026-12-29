@@ -171,3 +171,17 @@ test("'Unavailable' fiyat sayılmaz, yalnızca adı birebir aynı oyunun sayfas�
   assert.deepEqual(search(results, "Game Y"), { unpricedId: "Game Y" });
   assert.equal(search(results, "Game Z"), null);
 });
+
+test("aynı sayfadaki başka oyunun fiyatı yerine yalnızca adı tutan ürün alınır", () => {
+  const product = (name, c) => ({ name, edition: { type: "STANDARD" }, storeDisplayClassification: "FULL_GAME", platforms: ["PS4"], webctas: [ref(c)] });
+  const html = page({
+    "Concept:1": { name: "Red Dead Redemption 2", defaultProduct: ref("Product:r"), products: [ref("Product:r"), ref("Product:o")] },
+    "Product:r": product("Red Dead Redemption 2", "c1"),
+    "Product:o": product("Red Dead Online", "c2"),
+    c1: cta("ADD_TO_CART", "20 TL", "20 TL"),
+    c2: cta("ADD_TO_CART", "7 TL", "7 TL"),
+  });
+  assert.equal(fromConceptPage(html, 1).final, "20 TL");
+  assert.equal(fromConceptPage(html, 1, undefined, "Red Dead Online").final, "7 TL");
+  assert.deepEqual(PSPlusPrices.fromConceptPage(html, 1, undefined, "Başka Oyun"), []);
+});

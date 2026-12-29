@@ -97,8 +97,8 @@ globalThis.PSPlusPrices = (() => {
   const consolesOf = (product) => ["PS4", "PS5"].filter((platform) => runsOn(product, platform));
 
   // Dönen: [{ id, consoles, price }]; satışta sürüm yoksa boş dizi,
-  // expectedName verilip sayfa o oyuna ait değilse null.
-  function fromConceptPage(html, conceptId, expectedName) {
+  // expectedName verilip sayfa o oyuna ait değilse null. productName verilirse yalnızca o addaki ürün alınır.
+  function fromConceptPage(html, conceptId, expectedName, productName) {
     const entities = readEntities(html);
     const concept = entities[`Concept:${conceptId}`];
     if (!concept) throw new Error("unexpected page");
@@ -118,8 +118,9 @@ globalThis.PSPlusPrices = (() => {
     const sold = (product) => Boolean(product) && !isUpgrade(product.name) && Boolean(priceOf(product));
     const products = (concept.products ?? []).map(read).filter(sold);
     const byDefault = concept.defaultProduct && read(concept.defaultProduct);
-    const main =
-      sold(byDefault) && isStandard(byDefault)
+    const main = productName
+      ? products.find((p) => normalize(p.name ?? "") === normalize(productName))
+      : sold(byDefault) && isStandard(byDefault)
         ? byDefault
         : products
             .filter((p) => isMain(p) || (p.edition?.type === "STANDARD" && GAME_CLASSES.includes(p.storeDisplayClassification)))

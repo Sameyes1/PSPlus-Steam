@@ -36,6 +36,17 @@ globalThis.PSPlusOverrides = {
     292030: "The Witcher 3: Wild Hunt — Remastered",
     1325200: "Nioh 2 Remastered – The Complete Edition",
   },
+  // Arama yanıt vermeyince kullanılan listede (concepts.js) olmayanlar.
+  concepts: {
+    319630: 202416, // Life is Strange - Episode 1
+    447530: 233423, // VA-11 Hall-A
+    675010: 230052, // MudRunner
+  },
+  // Başka bir oyunla aynı sayfada satılanlar: yalnızca adı birebir aynı ürünün fiyatı alınır.
+  insideConcept: {
+    1404210: 209441, // Red Dead Online, Red Dead Redemption 2 sayfasında
+    1922560: 203427, // Plants vs. Zombies GW2: Deluxe Edition, standart sürümün sayfasında
+  },
   // Adı aynı ama başka oyun: Steam'deki yeniden yapım, PS Plus'taki PS1 klasiği.
   different: {
     883710: [10005150], // Resident Evil 2 (2019)

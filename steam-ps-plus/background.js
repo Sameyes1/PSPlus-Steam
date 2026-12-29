@@ -7,6 +7,8 @@ const PRICE_CACHE_MS = 60 * 60 * 1000;
 // "Fiyat yok" sonucu yanlış ya da geçici olabilir; daha çabuk yeniden sorulur.
 const NO_PRICE_CACHE_MS = 5 * 60 * 1000;
 const RETRY_DELAY_MS = 1000;
+// Arama 403 ile reddedilirse (Steam istemcisi) bu süre boyunca yeniden denenmez.
+const SEARCH_REFUSED_MS = 60 * 60 * 1000;
 // PS Store'un kendi arama kutusunun kullandığı kayıtlı sorgu. Sony değiştirirse yenilenmeli.
 const SEARCH_HASH = "4df6284f982e57bec70f23c77e2c219dc792eb19af7fb3d3a81767aa3f1958aa";
 // Ubisoft+ Classics oyunları zaten plus-games-list içinde. "Oyun denemeleri" (plus-trials-list)
@@ -99,17 +101,17 @@ async function storeFetch(url, options = {}, retry = true) {
     await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
     return storeFetch(url, options, false);
   }
-  throw failure ?? new Error(`HTTP ${response.status}`);
+  throw failure ?? Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
 }
 
 // Fiyat sonuçları { offers: [{ consoles, url, base, final, ... }] } biçimindedir; PS5 sürümü başta gelir.
 // Fiyat yoksa { none: true }; oyunun PS Store sayfası yine de varsa (ör. henüz çıkmamışsa) url de bulunur.
-async function conceptPrice(locale, conceptId, expectedName) {
+async function conceptPrice(locale, conceptId, expectedName, productName) {
   const url = `https://store.playstation.com/${locale}/concept/${conceptId}`;
   const response = await storeFetch(url);
   // Oyun bu ülkede satılmıyorsa PS Store "içerik yok" (204) kodlu hata sayfasına yönlendirir.
   if (/\/error\?.*widgetStatusCode=204\b/.test(response.url)) return { none: true };
-  const products = PSPlusPrices.fromConceptPage(await response.text(), conceptId, expectedName);
+  const products = PSPlusPrices.fromConceptPage(await response.text(), conceptId, expectedName, productName);
   if (!products) return { none: true };
   if (!products.length) return { none: true, url };
   return { offers: products.map(({ consoles, price }) => ({ ...price, consoles, url })) };
@@ -186,7 +188,9 @@ function slugsOf(name) {
 // ikisi de olmazsa arama sayfasının adresi döner.
 async function priceWithoutSearch(locale, name, appId) {
   try {
-    const known = PSPlusConcepts[appId];
+    const shared = PSPlusOverrides.insideConcept[appId];
+    if (shared) return await conceptPrice(locale, shared, undefined, name);
+    const known = PSPlusOverrides.concepts[appId] ?? PSPlusConcepts[appId];
     const price = known && (await conceptPrice(locale, known));
     if (price?.offers || price?.url) return price;
   } catch (error) {
@@ -217,7 +221,7 @@ async function getPrice({ country, name, appId }) {
 
   const key = `price:${country}:${appId}:${withMember ? "member" : "public"}:${bothConsoles ? "both" : "ps5"}`;
   const cached = (await api.storage.session.get(key))[key];
-  if (cached && Date.now() - cached.fetchedAt < (cached.price.none ? NO_PRICE_CACHE_MS : PRICE_CACHE_MS)) return cached.price;
+  if (cached && Date.now() - cached.fetchedAt < (cached.price.none || cached.price.error ? NO_PRICE_CACHE_MS : PRICE_CACHE_MS)) return cached.price;
 
   const { locale } = PSPlusCountries.byCode[country];
   let conceptId = PSPlusOverrides.same[appId]?.[0];
@@ -228,13 +232,26 @@ async function getPrice({ country, name, appId }) {
     // Katalog alınamasa da fiyat aranabilir.
   }
   const searchName = PSPlusOverrides.searchAs[appId] ?? name;
-  const price = conceptId
-    ? await conceptPrice(locale, conceptId)
-    : await searchPrice(country, locale, searchName, { withMember, bothConsoles }).catch((error) => {
+  let price;
+  let refused = false;
+  if (conceptId) {
+    price = await conceptPrice(locale, conceptId);
+  } else {
+    const { searchRefusedAt } = await api.storage.session.get("searchRefusedAt");
+    refused = Date.now() - searchRefusedAt < SEARCH_REFUSED_MS;
+    if (!refused) {
+      try {
+        price = await searchPrice(country, locale, searchName, { withMember, bothConsoles });
+      } catch (error) {
         console.warn("PS Store araması başarısız:", error);
-        return priceWithoutSearch(locale, searchName, appId);
-      });
-  if (price.error) return price;
+        refused = error.status === 403;
+        if (refused) await api.storage.session.set({ searchRefusedAt: Date.now() });
+      }
+    }
+    price ??= await priceWithoutSearch(locale, searchName, appId);
+  }
+  // Bağlantı sorununda sonuç saklanmaz; arama reddedildiyse aynı adımlar hemen yinelenmesin diye saklanır.
+  if (price.error && !refused) return price;
   if (price.offers) {
     if (!bothConsoles) price.offers.length = 1;
     // Etiket, iki konsol da istenince ya da oyunun PS5 sürümü olmayınca gösterilir.

@@ -127,7 +127,7 @@ test("PS Store'daki geçici hata yinelenir, 'fiyat yok' sonucu kısa süre sakla
 
   answers = [503, [product]];
   assert.equal((await ask(81)).offers[0].final, "10 TL");
-  answers = [403, [product]];
+  answers = [404, [product]];
   assert.equal((await ask(82)).error, "network"); // kalıcı hata yinelenmez
   assert.equal(calls, 3);
 
@@ -171,5 +171,31 @@ test("arama reddedilirse fiyat playstation.com oyun sayfasından bulunur, yoksa 
   assert.equal((await ask("Listed Game", 94)).offers[0].final, "10 TL");
   assert.equal(PSPlusConcepts[274520], 232700); // Darkwood
   assert.deepEqual(await ask("Darkwood", 93), { error: "network", url: "https://store.playstation.com/en-tr/search/Darkwood" });
+  globalThis.fetch = plain;
+});
+
+test("arama 403 aldıktan sonra yeniden denenmez, sonuçsuz oyun kısa süre saklanır", async () => {
+  online = allowed = true;
+  store.showPrice = true;
+  delete session.searchRefusedAt;
+  const plain = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    if (!/web\.np|\/games\/|\/concept\//.test(url)) return plain(url);
+    asked.push(url);
+    return { ok: false, status: url.includes("web.np") ? 403 : 404 };
+  };
+  const ask = (appId) => send({ type: "price", country: "TR", name: "Unknown Game", appId });
+  const searches = () => asked.filter((url) => url.includes("web.np")).length;
+  assert.equal((await ask(101)).error, "network");
+  const first = asked.length;
+  assert.equal((await ask(101)).error, "network"); // saklanan sonuç
+  assert.equal(asked.length, first);
+  await ask(102);
+  assert.equal(searches(), 1);
+  session.searchRefusedAt -= 61 * 60 * 1000;
+  await ask(103);
+  assert.equal(searches(), 2);
+  delete session.searchRefusedAt;
   globalThis.fetch = plain;
 });
