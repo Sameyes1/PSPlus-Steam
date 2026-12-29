@@ -6,7 +6,7 @@
 
 See right on the Steam store whether a game is in the PlayStation Plus<br>**Extra** or **Deluxe/Premium** catalog of your country.
 
-![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-0070d1) ![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-0070d1) [![MIT license](https://img.shields.io/badge/license-MIT-ffce21)](LICENSE)
+![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-0070d1) [![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-0070d1)](https://chromewebstore.google.com/detail/playstation-plus-on-steam/dbgcdoobjlolgipnapddoifiocpphomj) [![MIT license](https://img.shields.io/badge/license-MIT-ffce21)](LICENSE)
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download) · [Settings](#-settings) · [Privacy](#-permissions-and-privacy) · [Feedback](#-feedback)
 
@@ -38,9 +38,9 @@ The images use example data.
 | Store | Status |
 | --- | --- |
 | Firefox Add-ons | ⏳ Waiting for review |
-| Chrome Web Store | ⏳ Waiting for review |
+| Chrome Web Store | ✅ [Install for Chrome](https://chromewebstore.google.com/detail/playstation-plus-on-steam/dbgcdoobjlolgipnapddoifiocpphomj) |
 
-Links will be added here once the extension is available. Until then, you can load it from this repository.
+The Firefox link will be added here once the extension is approved. Until then, you can load it in Firefox from this repository. Store versions may be slightly behind the code here while an update is being reviewed.
 
 ## 📁 Install from this repository
 
